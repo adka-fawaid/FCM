@@ -1,0 +1,64 @@
+/* Blue is the shared product color. Keep status and destructive actions semantic. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar:vertical { width: 0; }
+.app-shell { background: #f2f6fa; }
+.app-shell::-webkit-scrollbar:vertical { width: 0; }
+.app-sidebar, .topbar { border-color: #d7e2ec; }
+.brand-mark, .primary-action, .workflow-step.is-current .workflow-step-number { background: #1769aa; }
+.sidebar-link.is-active, .sidebar-link.is-active .nav-icon, .is-active .nav-icon { color: #1769aa; }
+.sidebar-link.is-active { background: #eaf3fb; }
+.nav-icon, .menu-toggle, .account-chevron { color: #627d96; }
+.sidebar-bottom-mark { background: #eaf3fb; color: #1769aa; }
+.environment-badge { border-color: #c8d9e8; background: #f4f8fc; color: #426987; }
+.environment-badge span { background: #4b8fc4; }
+.welcome-panel { border-color: #d2dfeb; background: #eaf2f9; }
+.welcome-panel-kicker, .document-module-copy > span { color: #1769aa; }
+.art-ring { border-color: rgba(23, 105, 170, .14); }
+.art-sheet { border-color: #d8e5f0; box-shadow: 0 8px 18px rgba(38, 91, 135, .08); }
+.art-sheet i { background: #c5d9eb; }
+.module-card-link:hover, .document-module-card:hover { border-color: #bfd4e6; }
+.document-module-code, .summary-icon-doc, .summary-icon-members, .summary-icon-forms,
+.code-blue, .code-violet, .code-teal, .code-amber, .code-green, .code-red, .code-slate {
+    background: #eaf3fb;
+    color: #286eaa;
+}
+.table-link, .back-link:hover, .add-row-button { color: #1769aa; }
+.primary-action { box-shadow: 0 3px 8px rgba(23, 105, 170, .16); }
+.primary-action:hover { background: #12588f; }
+.secondary-action:hover { border-color: #bfd4e6; color: #315f82; }
+.form-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+.form-tab { flex: 1 0 190px; white-space: nowrap; }
+.form-tab:hover, .form-tab.is-active { color: #1769aa; }
+.form-tab.is-active { border-color: #d7e4ef; }
+.form-tab-number { background: #eaf0f5; }
+.form-tab.is-active .form-tab-number { background: #1769aa; }
+.form-progress-track { background: #e7edf3; }
+.form-progress-track span { background: #4389bd; }
+.form-section-heading > span, .document-detail-section > h2 { color: #3478ad; }
+.cmf-alert { border-color: #c9ddec; background: #f1f7fb; color: #356b91; }
+.member-status, .member-status.is-inactive { background: #eaf3fb; color: #356f9d; }
+.document-number-chip strong, .document-number-chip input { color: #245f91; }
+.choice-option:has(input:checked) { border-color: #b7d0e5; background: #f1f7fc; color: #285f8b; }
+.choice-option input { accent-color: #1769aa; }
+.choice-option input:checked + span::before { border-color: #1769aa; background: #1769aa; }
+.choice-option input:focus-visible + span { outline-color: #78a9cf; }
+.choice-option input:checked + span { color: #285f8b; }
+.workflow-step:hover strong { color: #15588b; }
+.workflow-step-number { border-color: #bfcedb; color: #5c7183; }
+.workflow-step.is-current .workflow-step-number { border-color: #1769aa; }
+.workflow-step.is-current strong, .workflow-step.is-current small { color: #245f91; }
+.workflow-step.is-current .workflow-step-line { background: #8eb6d4; }
+.workflow-step-line { background: #d0dbe4; }
+.workflow-step strong { color: #42596b; }
+.workflow-step small { color: #738596; }
+.entry-workflow > .eyebrow { color: #55718a; }
+.entry-workflow-subtitle { color: #637a8f; }
+.visual-panel { background: #075b9a; }
+.circle { background: #1174b8; }
+.login-button { background: #0878d1; }
+.login-button:hover { background: #0668b6; }
+
+@media (max-width: 760px) {
+    .form-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+    .form-tab { flex: 0 0 190px; }
+}
