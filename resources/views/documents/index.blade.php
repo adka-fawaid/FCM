@@ -38,7 +38,20 @@
                         <td>{{ $item->related_document ?: '—' }}</td>
                         <td>{{ data_get($item->data, 'nama_aplikasi') ?: data_get($item->data, 'ringkasan') ?: data_get($item->data, 'pemohon') ?: '—' }}</td>
                         <td>{{ $item->created_at->format('d M Y') }}</td>
-                        <td><a class="table-link" href="{{ route('documents.module.show', [$type, $item->id]) }}">Buka</a></td>
+                        <td class="table-actions">
+                            <a class="icon-action" href="{{ route('documents.module.show', [$type, $item->id]) }}" aria-label="Lihat dokumen {{ $item->document_number }}" title="Lihat">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                            </a>
+                            <a class="icon-action" href="{{ route('documents.module.edit', [$type, $item->id]) }}" aria-label="Ubah dokumen {{ $item->document_number }}" title="Ubah">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.9L19.5 7.8a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg>
+                            </a>
+                            <form method="POST" action="{{ route('documents.module.destroy', [$type, $item->id]) }}" data-confirm-title="Hapus dokumen?" data-confirm-message="Dokumen {{ $item->document_number }} akan dihapus. Tindakan ini tidak bisa dibatalkan." data-confirm-action="Ya, hapus">
+                                @csrf @method('DELETE')
+                                <button class="icon-action icon-action-danger" type="submit" aria-label="Hapus dokumen {{ $item->document_number }}" title="Hapus">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7m-8.5 0 .8 13h9.4l.8-13M10 10.5v6m4-6v6"/></svg>
+                                </button>
+                            </form>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="empty-list">Belum ada dokumen {{ $meta['short_title'] }}.</td></tr>

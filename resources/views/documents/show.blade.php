@@ -14,7 +14,7 @@
         <div class="document-actions">
             <button class="secondary-action" type="button" onclick="window.print()">Cetak / Simpan PDF</button>
             <a class="primary-action" href="{{ route('documents.module.edit', [$type, $document->id]) }}">Ubah Dokumen</a>
-            <form method="POST" action="{{ route('documents.module.destroy', [$type, $document->id]) }}" onsubmit="return confirm('Hapus dokumen ini?')">@csrf @method('DELETE')<button class="danger-action" type="submit">Hapus</button></form>
+            <form method="POST" action="{{ route('documents.module.destroy', [$type, $document->id]) }}" data-confirm-title="Hapus dokumen?" data-confirm-message="Dokumen {{ $document->document_number }} akan dihapus. Tindakan ini tidak bisa dibatalkan." data-confirm-action="Ya, hapus">@csrf @method('DELETE')<button class="danger-action" type="submit">Hapus</button></form>
         </div>
     </div>
 

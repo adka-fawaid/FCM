@@ -32,6 +32,11 @@ class MasterAnggotaController extends Controller
         return view('master-anggota.form', ['member' => null]);
     }
 
+    public function show($id)
+    {
+        return view('master-anggota.show', ['member' => User::findOrFail($id)]);
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

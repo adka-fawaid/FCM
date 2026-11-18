@@ -21,5 +21,17 @@
             </main>
         </div>
     </div>
+
+    <div class="confirm-modal" data-confirm-modal hidden>
+        <div class="confirm-modal-panel" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message" tabindex="-1">
+            <div class="confirm-modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v5m0 3h.01"/></svg></div>
+            <h2 id="confirm-modal-title" data-confirm-modal-title>Konfirmasi tindakan</h2>
+            <p id="confirm-modal-message" data-confirm-modal-message></p>
+            <div class="confirm-modal-actions">
+                <button class="secondary-action" type="button" data-confirm-cancel>Batal</button>
+                <button class="danger-action" type="button" data-confirm-accept>Konfirmasi</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/master-anggota', [MasterAnggotaController::class, 'index'])->name('members.index');
     Route::get('/master-anggota/create', [MasterAnggotaController::class, 'create'])->name('members.create');
     Route::post('/master-anggota', [MasterAnggotaController::class, 'store'])->name('members.store');
+    Route::get('/master-anggota/{id}', [MasterAnggotaController::class, 'show'])->name('members.show');
     Route::get('/master-anggota/{id}/edit', [MasterAnggotaController::class, 'edit'])->name('members.edit');
     Route::put('/master-anggota/{id}', [MasterAnggotaController::class, 'update'])->name('members.update');
     Route::delete('/master-anggota/{id}', [MasterAnggotaController::class, 'destroy'])->name('members.destroy');

@@ -10,7 +10,6 @@
         <summary class="account-trigger" aria-label="Menu akun {{ auth()->user()->nama }}">
             <span class="account-copy"><strong>{{ auth()->user()->nama }}</strong><span>{{ auth()->user()->nik }}</span></span>
             <span class="account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->nama, 0, 1)) }}</span>
-            <svg class="account-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
         </summary>
         <div class="account-dropdown">
             <div class="account-dropdown-name"><strong>{{ auth()->user()->nama }}</strong><span>{{ auth()->user()->nik }}</span></div>

@@ -1,7 +1,6 @@
 <aside class="app-sidebar" aria-label="Navigasi utama">
     <a class="brand-lockup" href="{{ route('dashboard') }}">
-        <span class="brand-mark">P</span>
-        <span class="brand-copy"><strong>PHAPROS</strong><small>CHANGE MANAGEMENT</small></span>
+        <img class="brand-logo" src="{{ asset('img/logo.png') }}" alt="Phapros">
     </a>
 
     <p class="sidebar-label">MENU UTAMA</p>
