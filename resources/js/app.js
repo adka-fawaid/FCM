@@ -1,6 +1,11 @@
-require('./bootstrap');
-
-require('alpinejs');
 require('./cmf-form');
 require('./sidebar-menu');
 require('./delete-confirm');
+require('./member-modals');
+require('./member-autocomplete');
+require('./auto-filter');
+require('./history-back');
+require('./theme-switch');
+require('./login');
+require('./document-references');
+require('./document-detail-tabs');

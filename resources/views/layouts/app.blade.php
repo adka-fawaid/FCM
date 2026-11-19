@@ -28,8 +28,8 @@
             <h2 id="confirm-modal-title" data-confirm-modal-title>Konfirmasi tindakan</h2>
             <p id="confirm-modal-message" data-confirm-modal-message></p>
             <div class="confirm-modal-actions">
-                <button class="secondary-action" type="button" data-confirm-cancel>Batal</button>
-                <button class="danger-action" type="button" data-confirm-accept>Konfirmasi</button>
+                <button class="secondary-action" type="button" data-confirm-cancel><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>Batal</button>
+                <button class="danger-action" type="button" data-confirm-accept><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>Konfirmasi</button>
             </div>
         </div>
     </div>

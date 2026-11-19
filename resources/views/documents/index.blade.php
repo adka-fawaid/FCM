@@ -3,13 +3,14 @@
 @section('title', $meta['short_title'])
 
 @section('content')
+    <a class="back-link document-list-back" href="{{ route('documents.all') }}" data-history-back><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 18-6-6 6-6M9 12h11"/></svg>Kembali</a>
     <div class="page-heading">
         <div>
             <p class="eyebrow">{{ $meta['code'] }} · DOKUMEN</p>
             <h1>{{ $meta['title'] }}</h1>
             <p class="page-description">{{ $meta['description'] }}</p>
         </div>
-        <a class="primary-action" href="{{ route('documents.module.create', $type) }}">+ Buat Dokumen</a>
+        <a class="primary-action" href="{{ route('documents.module.create', $type) }}"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat Dokumen</a>
     </div>
 
     @if (session('status'))
@@ -17,14 +18,12 @@
     @endif
 
     <section class="document-list-card">
-        <form class="document-filter" method="GET" action="{{ route('documents.module.index', $type) }}">
+        <form class="document-filter" method="GET" action="{{ route('documents.module.index', $type) }}" data-auto-filter>
             <label class="filter-search">
                 <span class="sr-only">Cari dokumen</span>
                 <input type="search" name="q" value="{{ $search }}" placeholder="Cari nomor, aplikasi, atau penanggung jawab">
             </label>
-            <label><span>Dari</span><input type="date" name="from" value="{{ request('from') }}"></label>
-            <label><span>Sampai</span><input type="date" name="to" value="{{ request('to') }}"></label>
-            <button class="secondary-action" type="submit">Terapkan</button>
+            <label><span>Periode Bulan</span><input type="month" name="month" value="{{ $period }}"></label>
         </form>
 
         <div class="table-scroll">

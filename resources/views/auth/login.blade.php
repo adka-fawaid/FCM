@@ -74,11 +74,14 @@
                                     placeholder="Password"
                                     aria-label="Password"
                                 >
-                                <button class="toggle-password" type="button" aria-controls="password" aria-label="Show password">SHOW</button>
+                                <button class="toggle-password" type="button" aria-controls="password" aria-label="Show password">
+                                    <svg class="password-eye" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                                    <svg class="password-eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3 3.6M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1 0 1.9-.2 2.7-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                                </button>
                             </div>
                         </div>
 
-                        <button type="submit" class="login-button">Sign in</button>
+                        <button type="submit" class="login-button">Masuk<svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
                     </form>
 
                     <footer class="form-footer">Need help? Email <a href="mailto:@phapros.co.id">@phapros.co.id</a></footer>
@@ -86,15 +89,5 @@
             </div>
         </section>
     </main>
-
-    <script>
-        document.querySelector('.toggle-password').addEventListener('click', function () {
-            const password = document.getElementById('password');
-            const show = password.type === 'password';
-            password.type = show ? 'text' : 'password';
-            this.textContent = show ? 'HIDE' : 'SHOW';
-            this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-        });
-    </script>
 </body>
 </html>

@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var progress = form.querySelector('[data-form-progress]');
     var progressBar = form.querySelector('[data-form-progress-bar]');
     var active = 0;
+    var dynamicTables = [];
 
     function showSection(index) {
         active = index;
@@ -74,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var index = body.querySelectorAll('[data-table-row]').length;
             var html = template.innerHTML.replace(/__INDEX__/g, index);
             body.insertAdjacentHTML('beforeend', html);
+            if (window.initializeMemberComboboxes) window.initializeMemberComboboxes(body.lastElementChild);
             renumber();
         });
 
@@ -86,7 +88,49 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         renumber();
+        dynamicTables.push({ table: table, body: body, add: add, renumber: renumber });
     });
 
-    showSection(0);
+    var initialSection = 0;
+    var storageKey = 'phapros-cmf-unsaved-' + (form.getAttribute('data-cmf-type') || '') + '-' + (form.getAttribute('data-cmf-document-id') || 'new');
+    try {
+        var stored = window.sessionStorage.getItem(storageKey);
+        if (stored) {
+            var state = JSON.parse(stored);
+            form.dataset.restoring = 'true';
+
+            dynamicTables.forEach(function (entry) {
+                var targetCount = state.rows && state.rows[entry.table.getAttribute('data-field-name')];
+                if (typeof targetCount !== 'number') return;
+                while (entry.body.querySelectorAll('[data-table-row]').length < targetCount) entry.add.click();
+                while (entry.body.querySelectorAll('[data-table-row]').length > targetCount) {
+                    entry.body.lastElementChild.remove();
+                    entry.renumber();
+                }
+            });
+
+            var values = {};
+            (state.fields || []).forEach(function (item) {
+                if (!values[item[0]]) values[item[0]] = [];
+                values[item[0]].push(item[1]);
+            });
+            Array.prototype.slice.call(form.elements).forEach(function (field) {
+                var name = field.name;
+                if (!name || name === '_token' || name === '_method' || name === 'save_action' || name === 'navigate_to' || name === 'cr_id' || name.indexOf('[_empty]') !== -1 || !Object.prototype.hasOwnProperty.call(values, name)) return;
+
+                if (field.type === 'checkbox' || field.type === 'radio') {
+                    field.checked = values[name].indexOf(field.value) !== -1;
+                } else if (field.type !== 'file' && field.type !== 'submit' && field.type !== 'button') {
+                    field.value = values[name][values[name].length - 1];
+                }
+            });
+
+            if (typeof state.active === 'number') initialSection = state.active;
+            form.dataset.restoring = 'false';
+        }
+    } catch (error) {
+        form.dataset.restoring = 'false';
+    }
+
+    showSection(Math.max(0, Math.min(initialSection, panels.length - 1)));
 });

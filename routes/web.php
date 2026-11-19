@@ -25,8 +25,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'logout'])
         ->name('logout');
 
-    Route::get('/documents', [DocumentController::class, 'home'])
+    Route::get('/documents', [DocumentController::class, 'all'])
         ->name('documents.home');
+    Route::get('/documents/all', [DocumentController::class, 'all'])
+        ->name('documents.all');
     Route::get('/documents/{type}', [DocumentController::class, 'index'])
         ->name('documents.module.index');
     Route::get('/documents/{type}/create', [DocumentController::class, 'create'])
@@ -35,6 +37,10 @@ Route::middleware('auth')->group(function () {
         ->name('documents.module.store');
     Route::get('/documents/{type}/{id}', [DocumentController::class, 'show'])
         ->name('documents.module.show');
+    Route::get('/documents/{type}/{id}/print', [DocumentController::class, 'printDocument'])
+        ->name('documents.module.print');
+    Route::get('/documents/{type}/{id}/export.xlsx', [DocumentController::class, 'exportWorkbook'])
+        ->name('documents.module.export');
     Route::get('/documents/{type}/{id}/edit', [DocumentController::class, 'edit'])
         ->name('documents.module.edit');
     Route::put('/documents/{type}/{id}', [DocumentController::class, 'update'])

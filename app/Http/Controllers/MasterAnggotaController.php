@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class MasterAnggotaController extends Controller
 {
@@ -24,7 +22,11 @@ class MasterAnggotaController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('master-anggota.index', compact('members', 'search'));
+        $availableMembers = User::query()->where(function ($query) {
+            $query->where('status_hapus', true)->orWhere('freeze', true);
+        })->orderBy('nama')->get(['id_anggota', 'nik', 'nama']);
+
+        return view('master-anggota.index', compact('members', 'search', 'availableMembers'));
     }
 
     public function create()
@@ -40,23 +42,12 @@ class MasterAnggotaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nik' => ['required', 'string', 'max:30', Rule::unique('mst_anggota', 'nik')],
-            'nama' => ['required', 'string', 'max:255'],
-            'jenis_kelamin' => ['nullable', 'in:1,2'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'password' => ['required', 'string', 'max:255'],
-            'freeze' => ['nullable', 'boolean'],
+            'id_anggota' => ['required', 'integer', 'exists:mst_anggota,id_anggota'],
         ]);
-
-        User::create([
-            'nik' => $validated['nik'],
-            'nama' => $validated['nama'],
-            'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
-            'email' => $validated['email'] ?? null,
-            'password_hash' => Hash::make($validated['password']),
-            'status_hapus' => 0,
-            'freeze' => $request->boolean('freeze'),
-        ]);
+        $member = User::findOrFail($validated['id_anggota']);
+        $member->status_hapus = 0;
+        $member->freeze = 0;
+        $member->save();
 
         return redirect()->route('members.index')->with('status', 'Anggota berhasil ditambahkan.');
     }
@@ -70,25 +61,13 @@ class MasterAnggotaController extends Controller
     {
         $member = User::findOrFail($id);
         $validated = $request->validate([
-            'nik' => ['required', 'string', 'max:30', Rule::unique('mst_anggota', 'nik')->ignore($member->getKey(), 'id_anggota')],
             'nama' => ['required', 'string', 'max:255'],
-            'jenis_kelamin' => ['nullable', 'in:1,2'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'password' => ['nullable', 'string', 'max:255'],
-            'freeze' => ['nullable', 'boolean'],
-            'status_hapus' => ['nullable', 'boolean'],
+            'aktif' => ['required', 'in:0,1'],
         ]);
 
-        $member->nik = $validated['nik'];
         $member->nama = $validated['nama'];
-        $member->jenis_kelamin = $validated['jenis_kelamin'] ?? null;
-        $member->email = $validated['email'] ?? null;
-        $member->freeze = $request->boolean('freeze');
-        $member->status_hapus = $request->boolean('status_hapus');
-
-        if (!empty($validated['password'])) {
-            $member->password_hash = Hash::make($validated['password']);
-        }
+        $member->status_hapus = $validated['aktif'] === '1' ? 0 : 1;
+        if ($validated['aktif'] === '1') $member->freeze = 0;
 
         $member->save();
 

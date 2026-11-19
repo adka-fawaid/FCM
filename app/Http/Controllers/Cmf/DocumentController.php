@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Cmf;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Cmf\DocumentReferenceService;
+use App\Services\Cmf\DocumentWorkbookExportService;
 use App\Services\Cmf\DocumentNumberService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,18 +16,31 @@ use Illuminate\Validation\Rule;
 
 class DocumentController extends Controller
 {
-    public function home()
+    public function all(Request $request)
     {
         $catalog = config('cmf.documents');
-        $documents = [];
+        $searchInput = $request->input('q', '');
+        $search = is_string($searchInput) ? trim($searchInput) : '';
+        $period = $request->input('month');
+        if (!is_string($period) || !preg_match('/^\\d{4}-(0[1-9]|1[0-2])$/', $period)) $period = null;
+        $model = $catalog['cr']['model'];
+        $query = $model::query();
 
-        foreach (config('cmf.workflow_order', array_keys($catalog)) as $type) {
-            if (isset($catalog[$type])) {
-                $documents[$type] = $catalog[$type];
-            }
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('document_number', 'like', '%' . $search . '%')
+                    ->orWhereRaw('CAST(data AS CHAR) LIKE ?', ['%' . $search . '%']);
+            });
         }
 
-        return view('documents.home', compact('documents'));
+        if ($period) {
+            $date = Carbon::createFromFormat('!Y-m', $period);
+            $query->whereYear('created_at', $date->year)->whereMonth('created_at', $date->month);
+        }
+
+        $documents = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+
+        return view('documents.all', compact('catalog', 'documents', 'search', 'period'));
     }
 
     public function index(Request $request, $type)
@@ -32,7 +48,8 @@ class DocumentController extends Controller
         $meta = $this->documentType($type);
         $model = $meta['model'];
         $query = $model::query();
-        $search = trim($request->input('q', ''));
+        $searchInput = $request->input('q', '');
+        $search = is_string($searchInput) ? trim($searchInput) : '';
 
         if ($search !== '') {
             $query->where(function ($builder) use ($search) {
@@ -42,20 +59,21 @@ class DocumentController extends Controller
             });
         }
 
-        if ($request->filled('from')) {
-            $query->whereDate('created_at', '>=', $request->input('from'));
+        $period = $request->input('month');
+        if (!is_string($period) || !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period)) {
+            $period = null;
         }
-
-        if ($request->filled('to')) {
-            $query->whereDate('created_at', '<=', $request->input('to'));
+        if ($period) {
+            $date = Carbon::createFromFormat('!Y-m', $period);
+            $query->whereYear('created_at', $date->year)->whereMonth('created_at', $date->month);
         }
 
         $documents = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
-        return view('documents.index', compact('meta', 'type', 'documents', 'search'));
+        return view('documents.index', compact('meta', 'type', 'documents', 'search', 'period'));
     }
 
-    public function create(Request $request, $type, DocumentNumberService $numberService)
+    public function create(Request $request, $type, DocumentNumberService $numberService, DocumentReferenceService $referenceService)
     {
         $meta = $this->documentType($type);
         $model = $meta['model'];
@@ -68,49 +86,65 @@ class DocumentController extends Controller
                 ->where('status', 'draft')
                 ->where('created_by', Auth::user()->getAuthIdentifier())
                 ->first();
+            if (!$document) {
+                $request->session()->forget($draftKey);
+            }
         }
 
-        if (!$document) {
-            $document = DB::transaction(function () use ($model, $meta, $numberService) {
-                return $model::create([
-                    'document_number' => $numberService->next($meta['code']),
-                    'related_document' => null,
-                    'data' => [],
-                    'status' => 'draft',
-                    'created_by' => Auth::user()->getAuthIdentifier(),
-                ]);
-            });
-            $request->session()->put($draftKey, $document->id);
+        $selectedReferences = $referenceService->selectedReferences($type, $document, $request);
+        $references = $this->resolveReferences($type, $selectedReferences);
+        $documentData = $document ? ($document->data ?: []) : [];
+        foreach ($selectedReferences as $field => $number) {
+            if ($number && !isset($documentData[$field])) {
+                $documentData[$field] = $number;
+            }
         }
+        $referenceOptions = $referenceService->formOptions($type, $document, $selectedReferences);
 
         return view('documents.form', [
             'meta' => $meta,
             'type' => $type,
             'document' => $document,
-            'documentData' => $document->data ?: [],
+            'documentData' => $documentData,
             'members' => $this->memberOptions(),
+            'crContextId' => $references['cr'] ? $references['cr']->id : null,
+            'referenceOptions' => $referenceOptions,
+            'displayDocumentNumber' => $document ? $document->document_number : $numberService->preview($meta['code']),
         ]);
     }
 
-    public function store(Request $request, $type, DocumentNumberService $numberService)
+    public function store(Request $request, $type, DocumentNumberService $numberService, DocumentReferenceService $referenceService)
     {
         $meta = $this->documentType($type);
         $data = $this->validatedData($request, $meta);
+        $selectedReferences = $referenceService->selectedReferences($type, null, $request);
+        $references = $this->resolveReferences($type, $selectedReferences);
+        $saveAsDraft = $request->input('save_action') === 'draft';
 
-        $document = DB::transaction(function () use ($meta, $type, $numberService, $request, $data) {
+        $document = DB::transaction(function () use ($meta, $type, $numberService, $request, $data, $references, $referenceService, $saveAsDraft) {
             $model = $meta['model'];
+            $referenceService->validateSelection($type, $data, null, $saveAsDraft);
+            $data = $this->applyReferences($data, $references, $meta);
 
             return $model::create([
                 'document_number' => $numberService->next($meta['code']),
-                'related_document' => $request->input('related_document') ?: null,
+                'related_document' => $type === 'cr' || !$references['cr'] ? null : $references['cr']->document_number,
                 'data' => $data,
+                'status' => $saveAsDraft ? 'draft' : 'complete',
                 'created_by' => Auth::user()->getAuthIdentifier(),
             ]);
         });
 
+        if ($saveAsDraft) {
+            $request->session()->put($this->draftSessionKey($type), $document->id);
+
+            return redirect()->route('documents.module.edit', [$type, $document->id])
+                ->with('status', 'Draft ' . $document->document_number . ' berhasil disimpan.');
+        }
+
         $nextType = $this->nextStep($request, $type);
         if ($nextType) {
-            return redirect()->route('documents.module.create', $nextType)
+            return redirect()->route('documents.module.create', ['type' => $nextType, 'cr_id' => $type === 'cr' ? $document->id : ($references['cr'] ? $references['cr']->id : null)])
                 ->with('status', 'Dokumen ' . $document->document_number . ' berhasil disimpan.');
         }
 
@@ -118,18 +152,61 @@ class DocumentController extends Controller
             ->with('status', 'Dokumen berhasil disimpan.');
     }
 
-    public function show($type, $id)
+    public function show($type, $id, DocumentReferenceService $referenceService)
     {
         $meta = $this->documentType($type);
         $document = $meta['model']::findOrFail($id);
+        $relatedDocuments = $type === 'cr'
+            ? $referenceService->relatedDocuments($document->document_number)
+            : [];
 
-        return view('documents.show', compact('meta', 'type', 'document'));
+        return view('documents.show', compact('meta', 'type', 'document', 'relatedDocuments'));
     }
 
-    public function edit($type, $id)
+    public function printDocument($type, $id, Request $request, DocumentReferenceService $referenceService)
     {
         $meta = $this->documentType($type);
         $document = $meta['model']::findOrFail($id);
+        if (!is_array($document->data)) {
+            $document->data = is_string($document->data) ? (json_decode($document->data, true) ?: []) : [];
+        }
+
+        $includeRelated = $type === 'cr' && $request->query('scope') === 'all';
+        $relatedDocuments = $includeRelated
+            ? $referenceService->relatedDocuments($document->document_number)
+            : [];
+
+        return view('documents.print', compact('meta', 'type', 'document', 'includeRelated', 'relatedDocuments'));
+    }
+
+    public function exportWorkbook($type, $id, DocumentReferenceService $referenceService, DocumentWorkbookExportService $exportService)
+    {
+        $meta = $this->documentType($type);
+        $document = $meta['model']::findOrFail($id);
+        if ($type !== 'cr') {
+            $crNumber = data_get($document->data, 'nomor_rfc') ?: $document->related_document;
+            $crModel = config('cmf.documents.cr.model');
+            $document = $crNumber ? $crModel::query()->where('document_number', $crNumber)->first() : null;
+            abort_unless($document, 404, 'Change Request terkait tidak ditemukan.');
+        }
+
+        $relatedDocuments = $referenceService->relatedDocuments($document->document_number);
+        $path = $exportService->create($document, $relatedDocuments);
+        $filename = 'FCM-' . str_replace('/', '-', $document->document_number) . '.xlsx';
+
+        return response()->download($path, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    public function edit($type, $id, DocumentReferenceService $referenceService)
+    {
+        $meta = $this->documentType($type);
+        $document = $meta['model']::findOrFail($id);
+        $request = request();
+        $selectedReferences = $referenceService->selectedReferences($type, $document, $request);
+        $references = $this->resolveReferences($type, $selectedReferences);
+        $referenceOptions = $referenceService->formOptions($type, $document, $selectedReferences);
 
         return view('documents.form', [
             'meta' => $meta,
@@ -137,25 +214,35 @@ class DocumentController extends Controller
             'document' => $document,
             'documentData' => $document->data ?: [],
             'members' => $this->memberOptions(),
+            'crContextId' => $references['cr'] ? $references['cr']->id : null,
+            'referenceOptions' => $referenceOptions,
+            'displayDocumentNumber' => $document->document_number,
         ]);
     }
 
-    public function update(Request $request, $type, $id)
+    public function update(Request $request, $type, $id, DocumentReferenceService $referenceService)
     {
         $meta = $this->documentType($type);
         $document = $meta['model']::findOrFail($id);
         $data = $this->validatedData($request, $meta);
-
-        if ($request->has('related_document')) {
-            $document->related_document = $request->input('related_document') ?: null;
-        }
-        $document->data = $data;
+        $selectedReferences = $referenceService->selectedReferences($type, $document, $request);
+        $references = $this->resolveReferences($type, $selectedReferences);
         $saveAsDraft = $document->status === 'draft' && $request->input('save_action') === 'draft';
-        $document->status = $saveAsDraft ? 'draft' : 'complete';
-        $document->save();
+
+        DB::transaction(function () use ($type, $data, $document, $references, $referenceService, $meta, $saveAsDraft) {
+            $referenceService->validateSelection($type, $data, $document, $saveAsDraft);
+            $document->related_document = $type === 'cr' || !$references['cr']
+                ? null
+                : $references['cr']->document_number;
+            $document->data = $this->applyReferences($data, $references, $meta);
+            $document->status = $saveAsDraft ? 'draft' : 'complete';
+            $document->save();
+        });
 
         $draftKey = $this->draftSessionKey($type);
-        if (!$saveAsDraft && (string) $request->session()->get($draftKey) === (string) $document->id) {
+        if ($saveAsDraft) {
+            $request->session()->put($draftKey, $document->id);
+        } elseif ((string) $request->session()->get($draftKey) === (string) $document->id) {
             $request->session()->forget($draftKey);
         }
 
@@ -165,7 +252,10 @@ class DocumentController extends Controller
                 ->with('status', ($saveAsDraft ? 'Draft ' : 'Dokumen ') . $document->document_number . ' berhasil disimpan.');
         }
         if ($destination) {
-            return redirect()->route('documents.module.create', $destination)
+            return redirect()->route('documents.module.create', [
+                'type' => $destination,
+                'cr_id' => $type === 'cr' ? $document->id : ($references['cr'] ? $references['cr']->id : null),
+            ])
                 ->with('status', 'Dokumen ' . $document->document_number . ($saveAsDraft ? ' tersimpan sebagai draft.' : ' berhasil diperbarui.'));
         }
 
@@ -178,13 +268,82 @@ class DocumentController extends Controller
             ->with('status', 'Perubahan dokumen berhasil disimpan.');
     }
 
-    public function destroy($type, $id)
+    public function destroy($type, $id, DocumentReferenceService $referenceService)
     {
         $meta = $this->documentType($type);
-        $meta['model']::findOrFail($id)->delete();
+        $document = $meta['model']::findOrFail($id);
+        $dependentType = ['dpr' => 'rb', 'rb' => 'barb'][$type] ?? null;
+        if ($dependentType) {
+            $referenceField = $type === 'dpr' ? 'nomor_deployment' : 'nomor_rollback';
+            $dependentModel = config('cmf.documents.' . $dependentType . '.model');
+            $hasDependent = $dependentModel::query()
+                ->where('data->' . $referenceField, $document->document_number)
+                ->exists();
+            if ($hasDependent) {
+                return redirect()->route('documents.module.show', [$type, $id])
+                    ->withErrors(['document' => 'Dokumen tidak dapat dihapus karena masih dipakai oleh dokumen turunannya.']);
+            }
+        }
+        if ($type === 'cr') {
+            $related = $referenceService->relatedDocuments($document->document_number);
+            $hasChildren = false;
+            foreach ($related as $items) {
+                $hasChildren = $hasChildren || $items->isNotEmpty();
+            }
+            if ($hasChildren) {
+                return redirect()->route('documents.module.show', [$type, $id])
+                    ->withErrors(['document' => 'CR tidak dapat dihapus karena masih memiliki dokumen turunan. Hapus dokumen turunannya terlebih dahulu.']);
+            }
+        }
+        $document->delete();
 
         return redirect()->route('documents.module.index', $type)
             ->with('status', 'Dokumen berhasil dihapus.');
+    }
+
+    private function resolveReferences($type, array $values)
+    {
+        $catalog = config('cmf.documents');
+        $cr = null;
+        $deployment = null;
+        $rollback = null;
+
+        if ($type !== 'cr' && !empty($values['nomor_rfc'])) {
+            $cr = $catalog['cr']['model']::where('document_number', $values['nomor_rfc'])->first();
+        }
+
+        if ($type === 'rb' && !empty($values['nomor_deployment'])) {
+            $deployment = $catalog['dpr']['model']::where('document_number', $values['nomor_deployment'])->first();
+        }
+
+        if ($type === 'barb' && !empty($values['nomor_rollback'])) {
+            $rollback = $catalog['rb']['model']::where('document_number', $values['nomor_rollback'])->first();
+        }
+
+        return [
+            'cr' => $cr,
+            'deployment' => $deployment,
+            'rollback' => $rollback,
+            'values' => $values,
+        ];
+    }
+
+    private function applyReferences(array $data, array $references, array $meta)
+    {
+        $fieldNames = [];
+        foreach ($meta['sections'] as $section) {
+            foreach ($section['fields'] as $field) {
+                $fieldNames[] = $field['name'];
+            }
+        }
+
+        foreach ($references['values'] as $name => $value) {
+            if ($value !== null && $value !== '' && in_array($name, $fieldNames, true)) {
+                $data[$name] = $value;
+            }
+        }
+
+        return $data;
     }
 
     private function documentType($type)
@@ -366,6 +525,6 @@ class DocumentController extends Controller
 
     private function draftSessionKey($type)
     {
-        return 'cmf_draft_' . $type;
+        return 'cmf_saved_draft_v2_' . $type;
     }
 }

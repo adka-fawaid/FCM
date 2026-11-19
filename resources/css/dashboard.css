@@ -2,7 +2,7 @@
     min-height: 100vh;
     margin: 0;
     color: #233248;
-    background: #f3f7f5;
+    background: #f2f6fa;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 15px;
     -webkit-font-smoothing: auto;
@@ -26,7 +26,7 @@
 .is-active .nav-icon { color: #0878d1; }
 .nav-status { margin-left: auto; padding: 3px 6px; border-radius: 5px; background: #f2f4f6; color: #8993a0; font-size: 8px; font-weight: 600; }
 .sidebar-bottom { display: flex; gap: 10px; align-items: center; margin-top: auto; padding: 13px 10px; border-top: 1px solid #edf0f2; }
-.sidebar-bottom-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #eef7f4; color: #3d9478; font-family: Georgia, serif; font-weight: 700; }
+.sidebar-bottom-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #eaf3fb; color: #1769aa; font-family: Georgia, serif; font-weight: 700; }
 .sidebar-bottom div { display: grid; gap: 3px; }
 .sidebar-bottom strong { color: #4b596b; font-size: 10px; }
 .sidebar-bottom small { color: #929daa; font-size: 9px; }
@@ -67,9 +67,9 @@
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
 .page-heading h1 { margin: 6px 0 4px; color: #24334a; font-size: 25px; font-weight: 750; letter-spacing: -.5px; }
 .page-description { margin: 0; color: #8290a0; font-size: 12px; }
-.environment-badge { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 3px; padding: 7px 10px; border: 1px solid #cbd8d1; border-radius: 3px; background: #f8faf9; color: #587768; font-size: 11px; font-weight: 600; }
-.environment-badge span { width: 6px; height: 6px; border-radius: 50%; background: #59a887; }
-.welcome-panel { position: relative; display: flex; min-height: 155px; align-items: center; justify-content: space-between; overflow: hidden; padding: 26px 32px; border: 1px solid #d5dfd9; border-radius: 4px; background: #eaf1ed; box-shadow: none; }
+.environment-badge { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 3px; padding: 7px 10px; border: 1px solid #cbd8d1; border-radius: 3px; background: #f3f7fb; color: #587768; font-size: 11px; font-weight: 600; }
+.environment-badge span { width: 6px; height: 6px; border-radius: 50%; background: #4389bd; }
+.welcome-panel { position: relative; display: flex; min-height: 155px; align-items: center; justify-content: space-between; overflow: hidden; padding: 26px 32px; border: 1px solid #d2dfeb; border-radius: 4px; background: #eaf2f9; box-shadow: none; }
 .welcome-panel-copy { position: relative; z-index: 1; }
 .welcome-panel-kicker { margin: 0 0 9px; color: #3d9275; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
 .welcome-panel h2 { margin: 0 0 7px; color: #25374b; font-size: 20px; font-weight: 700; }
@@ -78,8 +78,8 @@
 .art-ring { position: absolute; display: block; border: 1px solid rgba(66, 153, 119, .13); border-radius: 50%; }
 .art-ring-one { width: 230px; height: 230px; top: -104px; right: -30px; }
 .art-ring-two { width: 185px; height: 185px; top: 31px; right: 112px; }
-.art-sheet { position: absolute; top: 42px; right: 74px; display: grid; width: 58px; height: 72px; align-content: center; gap: 7px; padding: 0 12px; border: 1px solid #d9eae1; border-radius: 7px; background: rgba(255,255,255,.88); box-shadow: 0 8px 18px rgba(49, 113, 83, .08); transform: rotate(7deg); }
-.art-sheet i { display: block; height: 3px; border-radius: 2px; background: #c5e3d4; }
+.art-sheet { position: absolute; top: 42px; right: 74px; display: grid; width: 58px; height: 72px; align-content: center; gap: 7px; padding: 0 12px; border: 1px solid #d8e5f0; border-radius: 7px; background: rgba(255,255,255,.88); box-shadow: 0 8px 18px rgba(38, 75, 110, .08); transform: rotate(7deg); }
+.art-sheet i { display: block; height: 3px; border-radius: 2px; background: #c5d9eb; }
 .art-sheet i:nth-child(2) { width: 75%; }
 .art-sheet i:nth-child(3) { width: 90%; }
 .module-section { margin-top: 31px; }
@@ -87,9 +87,9 @@
 .section-heading h2 { margin: 5px 0 0; color: #2c3a4d; font-size: 16px; font-weight: 700; }
 .section-note { color: #8290a0; font-size: 10px; }
 .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.module-card { display: grid; grid-template-columns: 43px minmax(0, 1fr); align-items: start; gap: 12px; min-height: 116px; padding: 17px 18px 13px; border: 1px solid #e8eeeb; border-radius: 10px; background: #fff; box-shadow: 0 3px 12px rgba(34, 66, 52, .025); }
+.module-card { display: grid; grid-template-columns: 43px minmax(0, 1fr); align-items: start; gap: 12px; min-height: 116px; padding: 17px 18px 13px; border: 1px solid #e5edf4; border-radius: 10px; background: #fff; box-shadow: 0 3px 12px rgba(38, 75, 110, .025); }
 .module-code { display: grid; min-width: 40px; height: 38px; place-items: center; border-radius: 9px; font-size: 10px; font-weight: 800; letter-spacing: .3px; }
-.code-blue { background: #eaf4fb; color: #287bb5; }.code-violet { background: #f0edfc; color: #735cbd; }.code-teal { background: #e8f6f4; color: #328d80; }.code-amber { background: #fbf3e5; color: #ad7c2c; }.code-green { background: #eaf5eb; color: #4e9460; }.code-red { background: #fbebea; color: #b85c55; }.code-slate { background: #edf0f3; color: #667489; }
+.code-blue { background: #eaf4fb; color: #287bb5; }.code-violet { background: #eaf3fb; color: #286eaa; }.code-teal { background: #eaf3fb; color: #286eaa; }.code-amber { background: #eaf3fb; color: #286eaa; }.code-green { background: #eaf3fb; color: #286eaa; }.code-red { background: #eaf3fb; color: #286eaa; }.code-slate { background: #eaf3fb; color: #286eaa; }
 .module-card h3 { margin: 1px 0 5px; color: #344257; font-size: 12px; font-weight: 700; }
 .module-card p { margin: 0; color: #8491a0; font-size: 10px; line-height: 1.5; }
 .module-state { grid-column: 2; margin-top: -4px; color: #9aa4ad; font-size: 9px; }
@@ -100,7 +100,7 @@
     .app-main { margin-left: 0; }
     .topbar { left: 0; }
     .app-frame.is-sidebar-hidden .app-sidebar { transform: translateX(-101%); }
-    .app-frame:not(.is-sidebar-hidden) .sidebar-backdrop { position: fixed; inset: 0; z-index: 7; display: block; border: 0; background: rgba(24, 36, 29, .35); }
+    .app-frame:not(.is-sidebar-hidden) .sidebar-backdrop { position: fixed; inset: 0; z-index: 7; display: block; border: 0; background: rgba(18, 40, 62, .35); }
     .topbar { padding: 0 20px; }
     .app-content { padding: 29px 24px 22px; }
 }

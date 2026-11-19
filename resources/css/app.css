@@ -5,3 +5,5 @@
 @import './dashboard.css';
 @import './cmf.css';
 @import './theme-overrides.css';
+@import './cmf-hotfix.css';
+@import './theme-audit.css';

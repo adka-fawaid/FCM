@@ -1,0 +1,122 @@
+/* Detail navigation and export choices. */
+.document-detail-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    margin: 0 0 15px;
+    padding: 5px 5px 0;
+    border-bottom: 1px solid #d7e2ec;
+    background: #f5f8fb;
+}
+.document-detail-tab {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: transparent;
+    color: #526b82;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.document-detail-tab:hover { color: #1769aa; }
+.document-detail-tab.is-active { border-color: #d7e2ec; background: #fff; color: #1769aa; }
+.document-detail-tab span { display: inline-grid; min-width: 20px; height: 20px; place-items: center; border-radius: 12px; background: #eaf3fb; color: #1769aa; font-size: 11px; }
+.document-detail-panel[hidden] { display: none; }
+.document-detail-panel > .document-detail-card { margin-bottom: 15px; }
+.document-detail-meta-action { margin-left: auto; }
+.document-export-menu { position: relative; }
+.document-export-menu > summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; }
+.document-export-menu > summary::-webkit-details-marker { display: none; }
+.document-export-options { position: absolute; z-index: 20; top: calc(100% + 5px); right: 0; display: grid; min-width: 220px; padding: 5px; border: 1px solid #d7e2ec; border-radius: 4px; background: #fff; box-shadow: 0 8px 20px rgba(24, 51, 77, .14); }
+.document-export-options a { padding: 9px 11px; border-radius: 3px; color: #315f82; font-size: 13px; text-decoration: none; }
+.document-export-options a:hover, .document-export-options a:focus-visible { outline: none; background: #eaf3fb; color: #1769aa; }
+
+/* Keep light surfaces consistent across pages and modules. */
+.login-page { background: #f2f6fa; color: #26394b; }
+.login-card { background: #fff; }
+.visual-panel { background: #1769aa; }
+.visual-panel::after { background: #eaf3fb; }
+.circle { background: #4389bd; }
+.login-button { background: #1769aa; }
+.login-button:hover { background: #12588f; }
+.form-section-heading > span, .document-detail-section > h2 { color: #3478ad; }
+.document-list-table td, .cmf-dynamic-table td { color: #526579; }
+.form-tab:hover, .workflow-step:hover strong { color: #1769aa; }
+.workflow-step.is-current strong, .workflow-step.is-current small { color: #245f91; }
+.workflow-step strong { color: #42596b; }
+.workflow-step small { color: #738596; }
+.workflow-step-line { background: #d0dbe4; }
+.choice-option input:focus-visible + span { outline-color: #78a9cf; }
+.remove-row-button { color: #a95656; }
+.nav-status { border: 1px solid #d7e2ec; background: #f2f6fa; color: #627d96; }
+.account-avatar { background: #eaf3fb; color: #1769aa; }
+.environment-badge { border-color: #c8d9e8; background: #f4f8fc; color: #426987; }
+.art-ring { border-color: rgba(23, 105, 170, .16); }
+.art-sheet { border-color: #d8e5f0; background: #fff; }
+.art-sheet i { background: #c5d9eb; }
+
+/* Complete dark surfaces and text for authenticated pages and the login page. */
+html[data-theme="dark"] body.login-page { background: #0e1926; color: #e2ebf4; }
+html[data-theme="dark"] .login-card { border-color: #2b4259; background: #17283a; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+html[data-theme="dark"] .visual-panel { background: #145b91; }
+html[data-theme="dark"] .visual-panel::after { background: #17283a; }
+html[data-theme="dark"] .circle { background: #2474ad; }
+html[data-theme="dark"] .form-panel { background: #17283a; }
+html[data-theme="dark"] .form-header h2,
+html[data-theme="dark"] .form-group label,
+html[data-theme="dark"] .remember-label { color: #e2ebf4; }
+html[data-theme="dark"] .form-header p,
+html[data-theme="dark"] .form-footer { color: #a9bbcc; }
+html[data-theme="dark"] .form-input,
+html[data-theme="dark"] .other-button { border-color: #3a536b; background: #101e2d; color: #e2ebf4; }
+html[data-theme="dark"] .form-input::placeholder { color: #8fa2b4; }
+html[data-theme="dark"] .other-button:hover { border-color: #5280a5; background: #1d354c; color: #fff; }
+html[data-theme="dark"] .forgot-password { color: #a9bbcc; }
+html[data-theme="dark"] .form-footer a { color: #7fc0ef; }
+html[data-theme="dark"] .error-message { border-color: #71414a; background: #38252e; color: #f0c2c3; }
+html[data-theme="dark"] .document-detail-tabs { border-color: #2b4259; background: #142437; }
+html[data-theme="dark"] .document-detail-tab { color: #b8c9d8; }
+html[data-theme="dark"] .document-detail-tab:hover { color: #a8d7f8; }
+html[data-theme="dark"] .document-detail-tab.is-active { border-color: #36536e; background: #1b3045; color: #a8d7f8; }
+html[data-theme="dark"] .document-detail-tab span { background: #203b55; color: #9bd0f5; }
+html[data-theme="dark"] .document-export-options { border-color: #36516b; background: #17283a; box-shadow: 0 10px 24px rgba(0, 0, 0, .32); }
+html[data-theme="dark"] .document-export-options a { color: #d3e0eb; }
+html[data-theme="dark"] .document-export-options a:hover,
+html[data-theme="dark"] .document-export-options a:focus-visible { background: #203b55; color: #b5dcf7; }
+html[data-theme="dark"] .document-list-table td,
+html[data-theme="dark"] .cmf-dynamic-table td,
+html[data-theme="dark"] .document-value-block p { color: #cbd8e4; }
+html[data-theme="dark"] .document-value-block h3,
+html[data-theme="dark"] .document-detail-meta span,
+html[data-theme="dark"] .empty-list { color: #a9bbcc !important; }
+html[data-theme="dark"] .form-section-heading h2 { color: #e2ebf4; }
+html[data-theme="dark"] .form-section-heading > span,
+html[data-theme="dark"] .document-detail-section > h2 { color: #75b5e4; }
+html[data-theme="dark"] .workflow-step:hover strong { color: #b5dcf7; }
+html[data-theme="dark"] .workflow-step.is-current strong,
+html[data-theme="dark"] .workflow-step.is-current small { color: #a8d7f8; }
+html[data-theme="dark"] .workflow-step strong,
+html[data-theme="dark"] .workflow-step small { color: #bdcddd; }
+html[data-theme="dark"] .workflow-step-line { background: #344b61; }
+html[data-theme="dark"] .choice-option:hover { color: #e2ebf4; }
+html[data-theme="dark"] .remove-row-button { color: #efb8b8; }
+html[data-theme="dark"] .remove-row-button:hover { color: #ffd6d4; }
+html[data-theme="dark"] .member-status.is-inactive { background: #203b55; color: #aad7f4; }
+html[data-theme="dark"] .nav-status { border-color: #36516b; background: #1b3045; color: #a9bbcc; }
+html[data-theme="dark"] .account-avatar { background: #203b55; color: #9bd0f5; }
+html[data-theme="dark"] .environment-badge { border-color: #36516b; background: #1b3045; color: #c1d5e5; }
+html[data-theme="dark"] .art-ring { border-color: rgba(145, 199, 239, .18); }
+html[data-theme="dark"] .art-sheet { border-color: #36516b; background: #20364b; }
+html[data-theme="dark"] .art-sheet i { background: #3c6284; }
+
+@media (max-width: 640px) {
+    .document-actions { flex-wrap: wrap; }
+    .document-export-options { right: auto; left: 0; }
+    .document-detail-tab { min-height: 40px; padding: 0 12px; }
+}

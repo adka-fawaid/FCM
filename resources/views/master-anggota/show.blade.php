@@ -1,7 +1,5 @@
 @extends('layouts.app')
-
 @section('title', 'Detail Anggota')
-
 @section('content')
     <div class="page-heading">
         <div>
