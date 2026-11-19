@@ -6,7 +6,9 @@
         $field['type'] = 'select';
         $field['options'] = $referenceOptions[$name] ?? [];
     }
-    $tableRows = is_array($value) ? $value : [[]];
+    // Old input may contain the hidden _empty marker used to submit an empty table.
+    // Keep only actual row arrays and reindex them before the view adds 1 to the row index.
+    $tableRows = is_array($value) ? array_values(array_filter($value, 'is_array')) : [[]];
     $selectedMember = $members->first(function ($memberOption) use ($value) { return is_scalar($value) && (string) $value === $memberOption->nama . ' (' . $memberOption->nik . ')'; });
     $memberDisplayValue = $selectedMember ? $selectedMember->nik . ' - ' . $selectedMember->nama : (is_scalar($value) ? $value : '');
 @endphp
