@@ -9,3 +9,4 @@ require('./theme-switch');
 require('./login');
 require('./document-references');
 require('./document-detail-tabs');
+require('./account-menu');

@@ -1,7 +1,5 @@
 @extends('layouts.app')
-
 @section('title', 'Dashboard')
-
 @section('content')
     <div class="page-heading">
         <div>
@@ -21,11 +19,8 @@
             <span class="art-sheet"><i></i><i></i><i></i></span>
         </div>
     </section>
-
-    <section class="summary-grid dashboard-card-grid" aria-label="Ringkasan aplikasi dan jumlah dokumen per jenis">
-        <article class="summary-card"><span class="summary-icon summary-icon-doc">▤</span><div><span>Total Dokumen</span><strong>{{ number_format($totalDocuments, 0, ',', '.') }}</strong></div></article>
-        <article class="summary-card"><span class="summary-icon summary-icon-members">♙</span><div><span>Anggota Aktif</span><strong>{{ number_format($activeMembers, 0, ',', '.') }}</strong></div></article>
-        <article class="summary-card"><span class="summary-icon summary-icon-forms">▦</span><div><span>Jenis Formulir</span><strong>{{ count(config('cmf.documents')) }}</strong></div></article>
+    <section class="summary-grid dashboard-card-grid" aria-label="Jumlah dokumen per jenis">
+        <article class="summary-card"><span class="summary-icon summary-icon-doc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3.75h8l4 4v12.5H6a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"/><path d="M14 3.75v4h4M8 12h8M8 15.5h8"/></svg></span><div><span>Total Dokumen</span><strong>{{ number_format($totalDocuments, 0, ',', '.') }}</strong></div></article>
     @foreach (config('cmf.documents') as $moduleType => $module)
         <article class="summary-card module-summary-card">
             <span class="module-code">{{ $module['code'] }}</span>
@@ -34,7 +29,6 @@
         </article>
     @endforeach
     </section>
-
     <section class="recent-section" aria-labelledby="recent-title">
         <div class="section-heading"><div><p class="eyebrow">AKTIVITAS</p><h2 id="recent-title">Dokumen Terbaru</h2></div><a href="{{ route('documents.all') }}" class="table-link">Semua dokumen →</a></div>
         <div class="document-list-card table-scroll">
@@ -50,6 +44,5 @@
             </table>
         </div>
     </section>
-
     <footer class="dashboard-footer">PHAPROS · Sistem Informasi Change Management Form</footer>
 @endsection

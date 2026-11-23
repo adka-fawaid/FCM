@@ -63,13 +63,33 @@ class MasterAnggotaController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'aktif' => ['required', 'in:0,1'],
+            'role' => ['required', 'in:admin,user'],
         ]);
 
+        $removingAdminAccess = $member->role === 'admin'
+            && ($validated['role'] === 'user' || $validated['aktif'] !== '1');
+        if ($removingAdminAccess) {
+            $otherAdmins = User::query()
+                ->where('role', 'admin')
+                ->where('status_hapus', false)
+                ->where('freeze', false)
+                ->where('id_anggota', '<>', $member->id_anggota)
+                ->count();
+            if ($otherAdmins === 0) {
+                return back()->withErrors(['role' => 'Setidaknya harus ada satu admin aktif agar tetap bisa mengelola role dan anggota.'])->withInput();
+            }
+        }
+
         $member->nama = $validated['nama'];
+        $member->role = $validated['role'];
         $member->status_hapus = $validated['aktif'] === '1' ? 0 : 1;
         if ($validated['aktif'] === '1') $member->freeze = 0;
 
         $member->save();
+
+        if ((string) auth()->id() === (string) $member->getAuthIdentifier() && $member->role !== 'admin') {
+            return redirect()->route('dashboard')->with('status', 'Role akun Anda telah diubah menjadi user.');
+        }
 
         return redirect()->route('members.index')->with('status', 'Data anggota berhasil diperbarui.');
     }

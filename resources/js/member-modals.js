@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
             editForm.action = button.getAttribute('data-url');
             editForm.elements.nama.value = button.getAttribute('data-name') || '';
             editForm.elements.aktif.value = button.getAttribute('data-active') || '0';
+            editForm.elements.role.value = button.getAttribute('data-role') || 'user';
             openModal(editModal);
         });
     });

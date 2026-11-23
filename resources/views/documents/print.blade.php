@@ -16,7 +16,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $document->document_number }} · {{ $includeRelated ? 'Rangkaian Dokumen' : $meta['title'] }}</title>
-    <style>
+    <style nonce="{{ $cspNonce }}">
         * { box-sizing: border-box; }
         body { margin: 0; color: #1e293b; background: #eef2f6; font: 14px/1.5 Arial, sans-serif; }
         .print-toolbar { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px; background: #174f82; color: #fff; }
@@ -54,7 +54,7 @@
     </style>
 </head>
 <body>
-    <div class="print-toolbar"><span>{{ $includeRelated ? 'CR dan seluruh dokumen turunannya' : 'CR saja' }}</span><button type="button" onclick="window.print()">Cetak / Simpan PDF</button></div>
+    <div class="print-toolbar"><span>{{ $includeRelated ? 'CR dan seluruh dokumen turunannya' : 'CR saja' }}</span><button type="button" data-print-button>Cetak / Simpan PDF</button></div>
     @foreach ($printDocuments as $printItem)
         @php $printMeta = $printItem['meta']; $printDocument = $printItem['document']; @endphp
         <main>
@@ -73,5 +73,6 @@
             @endforeach
         </main>
     @endforeach
+    <script src="{{ mix('js/print.js') }}" defer></script>
 </body>
 </html>

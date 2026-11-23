@@ -13,12 +13,16 @@
         <a class="sidebar-link{{ request()->routeIs('documents.all') ? ' is-active' : '' }}" href="{{ route('documents.all') }}" @if (request()->routeIs('documents.all')) aria-current="page" @endif>
             <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h14M5 10h14M5 14.5h9M5 19h14"/><path d="M3.5 5.5h.01M3.5 10h.01M3.5 14.5h.01M3.5 19h.01"/></svg></span>Daftar Dokumen
         </a>
-        <a class="sidebar-link{{ request()->is('master-anggota*') ? ' is-active' : '' }}" href="{{ route('members.index') }}" @if (request()->is('master-anggota*')) aria-current="page" @endif>
-            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.2a3.3 3.3 0 0 0-3.3-3.3H6.3A3.3 3.3 0 0 0 3 18.8V20M9.5 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM16 4.7a4 4 0 0 1 0 7.7M17.5 15.6a3.3 3.3 0 0 1 3.5 3.2V20"/></svg></span>Master Anggota
-        </a>
+        @if (auth()->user()->isAdmin())
+            <a class="sidebar-link{{ request()->is('master-anggota*') ? ' is-active' : '' }}" href="{{ route('members.index') }}" @if (request()->is('master-anggota*')) aria-current="page" @endif>
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.2a3.3 3.3 0 0 0-3.3-3.3H6.3A3.3 3.3 0 0 0 3 18.8V20M9.5 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM16 4.7a4 4 0 0 1 0 7.7M17.5 15.6a3.3 3.3 0 0 1 3.5 3.2V20"/></svg></span>Master Anggota
+            </a>
+        @endif
     </nav>
     <div class="sidebar-bottom">
-        <span class="sidebar-bottom-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
-        <div><strong>Butuh bantuan?</strong><small>Hubungi administrator TI.</small></div>
+        <span class="sidebar-bottom-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3.75 6.5h16.5v11h-16.5z"/><path d="m4.5 7.25 7.5 6 7.5-6"/></svg></span>
+        <a class="sidebar-bottom-copy" href="mailto:?subject=Bantuan%20Change%20Management%20Form" aria-label="Kirim email ke administrator TI">
+            <strong>Butuh bantuan?</strong><small>Hubungi administrator TI.</small>
+        </a>
     </div>
 </aside>

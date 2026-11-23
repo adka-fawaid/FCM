@@ -24,6 +24,7 @@ class User extends Authenticatable
         'status_hapus',
         'freeze',
         'password_hash',
+        'role',
     ];
 
     protected $hidden = [
@@ -41,5 +42,10 @@ class User extends Authenticatable
     public function getAuthPassword()
     {
         return $this->password_hash;
+    }
+
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
     }
 }

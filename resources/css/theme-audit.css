@@ -60,6 +60,44 @@
 .art-ring { border-color: rgba(23, 105, 170, .16); }
 .art-sheet { border-color: #d8e5f0; background: #fff; }
 .art-sheet i { background: #c5d9eb; }
+.summary-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-bottom-mark svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-bottom-copy { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+.sidebar-bottom-copy strong { color: #4b596b; font-size: 10px; }
+.sidebar-bottom-copy small { color: #627d96; font-size: 9px; }
+.sidebar-bottom-copy:hover strong { color: #1769aa; }
+.sidebar-bottom-copy:hover small { color: #315f82; text-decoration: underline; }
+.topbar .menu-toggle,
+.topbar .theme-toggle,
+.topbar .account-trigger,
+.topbar .account-trigger:hover,
+.topbar .account-menu[open] .account-trigger,
+.topbar .account-menu:focus-within .account-trigger { border: 0 !important; box-shadow: none; }
+.topbar .menu-toggle { background: transparent; color: #526b82; }
+.topbar .menu-toggle:hover { background: #eaf3fb; color: #1769aa; }
+.topbar .theme-toggle { background: transparent; color: #526b82; }
+.topbar .theme-toggle:hover { background: #eaf3fb; color: #1769aa; }
+.topbar .account-trigger { background: transparent; }
+.topbar .account-trigger:hover,
+.topbar .account-menu[open] .account-trigger,
+.topbar .account-menu:focus-within .account-trigger { background: #f2f6fa; }
+
+/* Entry Form actions use distinct shades from the same blue palette. */
+.form-navigation .form-button-previous { border-color: #e1e8ee; background: #f1f4f7; color: #617487; }
+.form-navigation .form-button-previous:hover:not(:disabled) { background: #e9eff4; color: #405a70; }
+.form-navigation .form-button-previous:disabled { border-color: #e1e8ee; background: #f1f4f7; color: #9aa9b6; }
+.form-navigation .form-button-cancel { display: inline-flex; min-height: 38px; align-items: center; padding: 0 11px; border: 1px solid #f1d2d9; border-radius: 4px; background: #fcf0f2; color: #874b59; }
+.form-navigation .form-button-cancel:hover { border-color: #e9bec9; background: #f8e4e9; color: #713c49; }
+.form-navigation .form-button-next { border-color: #d0e2f1; background: #e8f1fa; color: #315f82; }
+.form-navigation .form-button-next:hover { border-color: #bfd7e9; background: #deebf6; color: #264f70; }
+.form-navigation .form-button-continue { border-color: #cde3ec; background: #e5f2f6; color: #315f78; }
+.form-navigation .form-button-continue:hover { border-color: #b9d7e3; background: #d9ebf1; color: #284f65; }
+.form-navigation .form-button-draft { border-color: #deeee1; background: #f2f9f3; color: #4c7457; }
+.form-navigation .form-button-draft:hover { border-color: #cce4d1; background: #eaf5ec; color: #3e6749; }
+.form-navigation .form-button-save { border-color: #bbd9c2; background: #dcefe1; color: #2f6540; }
+.form-navigation .form-button-save:hover { border-color: #a7ccaf; background: #cee6d4; color: #285838; }
+.form-navigation .form-button-save-changes { border-color: #cfe4d8; background: #e7f3eb; color: #2e674b; }
+.form-navigation .form-button-save-changes:hover { border-color: #bdd9c9; background: #dceddf; color: #285b43; }
 
 /* Complete dark surfaces and text for authenticated pages and the login page. */
 html[data-theme="dark"] body.login-page { background: #0e1926; color: #e2ebf4; }
@@ -114,9 +152,45 @@ html[data-theme="dark"] .environment-badge { border-color: #36516b; background: 
 html[data-theme="dark"] .art-ring { border-color: rgba(145, 199, 239, .18); }
 html[data-theme="dark"] .art-sheet { border-color: #36516b; background: #20364b; }
 html[data-theme="dark"] .art-sheet i { background: #3c6284; }
+html[data-theme="dark"] .sidebar-bottom-copy strong { color: #dce7f0; }
+html[data-theme="dark"] .sidebar-bottom-copy small { color: #a9bbcc; }
+html[data-theme="dark"] .sidebar-bottom-copy:hover strong,
+html[data-theme="dark"] .sidebar-bottom-copy:hover small { color: #b5dcf7; }
+html[data-theme="dark"] .topbar .menu-toggle,
+html[data-theme="dark"] .topbar .theme-toggle,
+html[data-theme="dark"] .topbar .account-trigger,
+html[data-theme="dark"] .topbar .account-trigger:hover,
+html[data-theme="dark"] .topbar .account-menu[open] .account-trigger,
+html[data-theme="dark"] .topbar .account-menu:focus-within .account-trigger { border: 0 !important; box-shadow: none; }
+html[data-theme="dark"] .topbar .menu-toggle,
+html[data-theme="dark"] .topbar .theme-toggle { background: transparent; color: #c1d5e5; }
+html[data-theme="dark"] .topbar .menu-toggle:hover,
+html[data-theme="dark"] .topbar .theme-toggle:hover { background: #203b55; color: #b5dcf7; }
+html[data-theme="dark"] .topbar .account-trigger { background: transparent; }
+html[data-theme="dark"] .topbar .account-trigger:hover,
+html[data-theme="dark"] .topbar .account-menu[open] .account-trigger,
+html[data-theme="dark"] .topbar .account-menu:focus-within .account-trigger { background: #1b3045; }
+html[data-theme="dark"] .form-navigation .form-button-previous { border-color: #e1e8ee; background: #f1f4f7; color: #617487; }
+html[data-theme="dark"] .form-navigation .form-button-previous:hover:not(:disabled) { background: #e9eff4; color: #405a70; }
+html[data-theme="dark"] .form-navigation .form-button-previous:disabled { border-color: #e1e8ee; background: #f1f4f7; color: #9aa9b6; }
+html[data-theme="dark"] .form-navigation .form-button-cancel { border-color: #f1d2d9; background: #fcf0f2; color: #874b59; }
+html[data-theme="dark"] .form-navigation .form-button-cancel:hover { border-color: #e9bec9; background: #f8e4e9; color: #713c49; }
+html[data-theme="dark"] .form-navigation .form-button-next { border-color: #d0e2f1; background: #e8f1fa; color: #315f82; }
+html[data-theme="dark"] .form-navigation .form-button-next:hover { border-color: #bfd7e9; background: #deebf6; color: #264f70; }
+html[data-theme="dark"] .form-navigation .form-button-continue { border-color: #cde3ec; background: #e5f2f6; color: #315f78; }
+html[data-theme="dark"] .form-navigation .form-button-continue:hover { border-color: #b9d7e3; background: #d9ebf1; color: #284f65; }
+html[data-theme="dark"] .form-navigation .form-button-draft { border-color: #deeee1; background: #f2f9f3; color: #4c7457; }
+html[data-theme="dark"] .form-navigation .form-button-draft:hover { border-color: #cce4d1; background: #eaf5ec; color: #3e6749; }
+html[data-theme="dark"] .form-navigation .form-button-save { border-color: #bbd9c2; background: #dcefe1; color: #2f6540; }
+html[data-theme="dark"] .form-navigation .form-button-save:hover { border-color: #a7ccaf; background: #cee6d4; color: #285838; }
+html[data-theme="dark"] .form-navigation .form-button-save-changes { border-color: #cfe4d8; background: #e7f3eb; color: #2e674b; }
+html[data-theme="dark"] .form-navigation .form-button-save-changes:hover { border-color: #bdd9c9; background: #dceddf; color: #285b43; }
 
 @media (max-width: 640px) {
     .document-actions { flex-wrap: wrap; }
     .document-export-options { right: auto; left: 0; }
     .document-detail-tab { min-height: 40px; padding: 0 12px; }
 }
+/* Prevent interaction with the Turnstile frame while login is rate-limited. */
+.login-page form.is-locked .cf-turnstile { pointer-events: none; opacity: .55; }
+.login-page form.is-locked button { cursor: not-allowed; opacity: .6; }

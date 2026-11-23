@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
@@ -26,9 +25,7 @@ class DashboardController extends Controller
         }
 
         $recentDocuments = $recentDocuments->sortByDesc('created_at')->take(5)->values();
-        $activeMembers = User::where('status_hapus', false)->where('freeze', false)->count();
-
-        return view('dashboard.index', compact('totalDocuments', 'documentCounts', 'recentDocuments', 'activeMembers'));
+        return view('dashboard.index', compact('totalDocuments', 'documentCounts', 'recentDocuments'));
     }
 }
 

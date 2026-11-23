@@ -1,7 +1,5 @@
 @extends('layouts.app')
-
 @section('title', $member ? 'Ubah Anggota' : 'Tambah Anggota')
-
 @section('content')
     <div class="page-heading">
         <div><a class="back-link" href="{{ route('members.index') }}">Master Anggota</a><p class="eyebrow">DATA REFERENSI</p><h1>{{ $member ? 'Ubah Anggota' : 'Tambah Anggota' }}</h1><p class="page-description">Perubahan disimpan ke tabel mst_anggota.</p></div>

@@ -17,8 +17,8 @@
     @if (session('status')) <div class="cmf-alert" role="status">{{ session('status') }}</div> @endif
     <div class="page-heading document-form-heading">
         <div>
-            <a class="back-link" href="{{ route('documents.module.index', $type) }}" data-history-back><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 18-6-6 6-6M9 12h11"/></svg>Kembali</a>
-            <p class="eyebrow">{{ $meta['code'] }} Â· DETAIL DOKUMEN</p>
+            <a class="back-link" href="{{ route('documents.module.index', $type) }}" data-history-back><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 18-6-6 6-6M9 12h11"/></svg></a>
+            <p class="eyebrow">{{ $meta['code'] }}· DETAIL DOKUMEN</p>
             <h1>{{ $meta['title'] }}</h1>
             <p class="page-description">{{ $document->document_number }}</p>
         </div>
@@ -39,9 +39,7 @@
             <form method="POST" action="{{ route('documents.module.destroy', [$type, $document->id]) }}" data-confirm-title="Hapus dokumen?" data-confirm-message="Dokumen {{ $document->document_number }} akan dihapus. Tindakan ini tidak bisa dibatalkan." data-confirm-action="Ya, hapus">@csrf @method('DELETE')<button class="danger-action" type="submit"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7m-8.5 0 .8 13h9.4l.8-13M10 10.5v6m4-6v6"/></svg>Hapus</button></form>
         </div>
     </div>
-
     @if ($errors->any()) <div class="cmf-alert cmf-alert-error" role="alert">{{ $errors->first() }}</div> @endif
-
     @if ($type === 'cr')
         <nav class="document-detail-tabs" role="tablist" aria-label="Dokumen CR dan turunannya" data-document-tabs>
             <button type="button" class="document-detail-tab is-active" role="tab" id="document-tab-cr" aria-controls="document-panel-cr" aria-selected="true" data-document-tab="cr">CR</button>

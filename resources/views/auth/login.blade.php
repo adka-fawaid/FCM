@@ -7,6 +7,9 @@
     <title>Sign In | FCM - Phapros</title>
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
     <script src="{{ mix('js/app.js') }}" defer></script>
+    @if ($turnstileConfigured)
+        <script nonce="{{ $cspNonce }}" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
 </head>
 <body class="login-page">
     <main class="login-wrapper">
@@ -14,7 +17,7 @@
             <div class="visual-panel">
                 <div class="welcome-content">
                     <h1>WELCOME</h1>
-                    <h3>Change Management Form App</h3>
+                    <h3>Change Management Form <br>App</h3>
                     <p>This application <br> is an internal platform for employees<br>of PT Phapros Tbk.</p>
                 </div>
                 <span class="circle circle-one" aria-hidden="true"></span>
@@ -29,9 +32,15 @@
                         <p>Welcome back! Please enter your details to access your account.</p>
                     </header>
 
-                    @if ($errors->any())
-                        <div class="error-message" role="alert">
-                            {{ $errors->first() }}
+                    @if ($lockoutSeconds > 0 || $errors->any() || !$turnstileConfigured)
+                        <div class="error-message{{ $lockoutSeconds > 0 ? ' login-lockout-message' : '' }}" @if ($lockoutSeconds > 0) data-login-lockout data-seconds="{{ $lockoutSeconds }}" @endif role="alert" aria-live="polite">
+                            @if ($lockoutSeconds > 0)
+                                Terlalu banyak login gagal. Silakan coba lagi dalam <strong data-login-countdown>--:--</strong>.
+                            @elseif ($errors->any())
+                                {{ $errors->first() }}
+                            @else
+                                Login belum aktif.
+                            @endif
                         </div>
                     @endif
 
@@ -81,7 +90,13 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="login-button">Masuk<svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+                        @if ($turnstileConfigured)
+                            <div class="form-group">
+                                <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-action="login"></div>
+                            </div>
+                        @endif
+
+                        <button type="submit" class="login-button" @unless ($turnstileConfigured) disabled @endunless>Masuk</button>
                     </form>
 
                     <footer class="form-footer">Need help? Email <a href="mailto:@phapros.co.id">@phapros.co.id</a></footer>

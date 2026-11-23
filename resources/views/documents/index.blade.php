@@ -1,7 +1,5 @@
 @extends('layouts.app')
-
 @section('title', $meta['short_title'])
-
 @section('content')
     <a class="back-link document-list-back" href="{{ route('documents.all') }}" data-history-back><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 18-6-6 6-6M9 12h11"/></svg>Kembali</a>
     <div class="page-heading">
@@ -12,11 +10,9 @@
         </div>
         <a class="primary-action" href="{{ route('documents.module.create', $type) }}"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat Dokumen</a>
     </div>
-
     @if (session('status'))
         <div class="cmf-alert" role="status">{{ session('status') }}</div>
     @endif
-
     <section class="document-list-card">
         <form class="document-filter" method="GET" action="{{ route('documents.module.index', $type) }}" data-auto-filter>
             <label class="filter-search">
@@ -25,7 +21,6 @@
             </label>
             <label><span>Periode Bulan</span><input type="month" name="month" value="{{ $period }}"></label>
         </form>
-
         <div class="table-scroll">
             <table class="document-list-table">
                 <thead><tr><th>Nomor Dokumen</th><th>Status</th><th>Referensi</th><th>Ringkasan</th><th>Dibuat</th><th>Aksi</th></tr></thead>
@@ -58,7 +53,6 @@
                 </tbody>
             </table>
         </div>
-
         @if ($documents->hasPages())
             <div class="list-pagination">{{ $documents->links() }}</div>
         @endif
