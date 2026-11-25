@@ -43,8 +43,8 @@ The verified local asset toolchain is Node.js 22.23.4 and npm 10.9.9. The reposi
 ### Clone the repository
 
 ```bash
-git clone <repository-url>
-cd <project-directory>
+git clone [<repository-url>](https://github.com/adka-fawaid/FCM.git)
+cd FCM
 ```
 
 The repository URL is not configured in this checkout; replace the placeholder with the team's clone URL.
