@@ -1,82 +1,171 @@
 # Phapros Change Management Form
 
-Aplikasi internal untuk membuat, mengelola, mencari, mencetak, dan mengekspor tujuh dokumen manajemen perubahan TI: CR, CIA, VLD, UAT, DPR, RB, dan BARB.
+## 1. Project Overview
 
-## Teknologi
+The Phapros Change Management Form (CMF) is an internal web application for PT Phapros Tbk. It helps employees and IT staff prepare, relate, review, find, and print change-management records. The application supports standard form entry and a configurable workflow; related documents can be created at different times.
 
-- PHP 7.4 dan Laravel 8 (project berjalan dengan PHP 7.4.33 dan Laravel 8.83.29).
-- MySQL, Blade, Laravel Mix 5 / Webpack, Tailwind CSS 2, dan JavaScript.
-- UI memakai CSS dan JavaScript lokal; Mix membangun asset ke `public/css` dan `public/js`.
+The intended users are authenticated employees with the `user` role and administrators with the `admin` role. Both roles can use the dashboard and CMF documents. Only administrators can manage the CMF member list.
 
-## Menyiapkan lingkungan lokal
+## 2. Key Features
 
-Kebutuhan: PHP yang memenuhi `composer.json`, Composer, Node.js/npm, dan MySQL.
+- Login with an employee NIK and the existing `mst_anggota.password_hash` value, Cloudflare Turnstile verification, and IP-based login throttling.
+- Role-based access for the administrator-only Master Anggota module.
+- Dashboard totals and recent documents across the seven configured types.
+- Configurable forms, search, month filters, drafts, edit, detail, and delete operations for Change Request (CR), Change Impact Analysis (CIA), Form Validation (VLD), User Acceptance Test (UAT), Deployment Plan and Result (DPR), Rollback Plan (RB), and Rollback Completion & Acceptance Certificate (BARB).
+- Reference selection and validation linking child documents to a CR. A rollback plan also selects a deployment; a rollback certificate selects a rollback plan.
+- Browser print layouts for an individual document or a CR with its related descendants. Printing is initiated through the browser's print dialog and can be saved as PDF.
+- Excel workbook export based on the root-level `Form Change Management.xlsx` template.
 
-1. Salin `.env.example` menjadi `.env`, isi nama database dan kredensial lokal, lalu buat application key:
+## 3. Technology Stack
 
-   ```sh
-   copy .env.example .env
-   php artisan key:generate
-   ```
+| Area | Implementation in this repository |
+| --- | --- |
+| Backend | Laravel Framework 8.83.29 installed; `composer.json` allows PHP `^7.3\|^8.0` and Laravel `^8.12` |
+| Runtime used for validation | PHP 7.4.33 |
+| Database | MySQL is the default connection. CMF queries use MySQL JSON columns and JSON-path expressions. |
+| Authentication | Laravel session authentication using the `App\Models\User` model mapped to the existing `mst_anggota` table |
+| Views and frontend | Blade, vanilla JavaScript, CSS, Tailwind CSS 2 compatible PostCSS package |
+| Asset build | Laravel Mix 5.0.9, Webpack, PostCSS and Autoprefixer |
+| Spreadsheet export | PHP DOM/XML and Zip extensions edit an XLSX template; there is no spreadsheet package dependency. |
+| PDF output | Browser-native printing of a Blade/HTML view. The application does not install a server-side PDF library. |
 
-2. Pastikan database sudah memiliki tabel master `mst_anggota` dengan kolom yang dibutuhkan aplikasi: `id_anggota`, `nik`, `nama`, `jenis_kelamin`, `email`, `status_hapus`, `freeze`, dan `password_hash`.
-3. Pasang dependency dan compile asset:
+The verified local asset toolchain is Node.js 22.23.4 and npm 10.9.9. The repository does not declare a Node `engines` range.
 
-   ```sh
-   composer install
-   npm install
-   npm run development
-   ```
+## 4. Requirements and Prerequisites
 
-4. Untuk database yang belum memiliki tabel dokumen CMF, jalankan migrasi Laravel setelah menyiapkan `mst_anggota`, kemudian mulai server:
+- PHP 7.4 is the maintained compatibility target for this application. Install the PHP extensions required by Laravel and this code, including PDO MySQL, OpenSSL, Mbstring, DOM/XML, Fileinfo, and Zip.
+- Composer, MySQL with JSON-column and JSON-path support, Node.js/npm, and a modern browser with print-to-PDF support.
+- A pre-existing `mst_anggota` table. This repository does not create that business table; see [Authentication and Authorization](#7-authentication-and-authorization).
+- Cloudflare Turnstile site and secret keys. Login is intentionally unavailable when either key is missing.
 
-   ```sh
-   php artisan migrate
-   php artisan serve
-   ```
+## 5. Installation and Setup
 
-Jangan gunakan `migrate:fresh` atau `db:wipe` pada database yang berisi data aplikasi. Migrasi default Laravel dan CMF membuat tabelnya sendiri; tabel `mst_anggota` adalah tabel master yang sudah ada dan tidak didefinisikan oleh migrasi CMF.
+### Clone the repository
 
-## Alur kerja frontend
-
-- `npm run development` membangun asset untuk pengembangan.
-- `npm run watch` membangun ulang asset saat file berubah.
-- `npm run production` membuat build production.
-- `webpack.mix.js` adalah konfigurasi build; jangan menggantinya dengan Vite tanpa migrasi stack yang direncanakan.
-
-Sumber frontend berada di `resources/css` dan `resources/js`. View Blade berada di `resources/views`; hasil build yang dilayani aplikasi berada di `public/css` dan `public/js`.
-
-## Struktur utama
-
-- `app/Http/Controllers`: controller login, dashboard, anggota, dan dokumen CMF.
-- `app/Models`: model `mst_anggota` dan model dokumen.
-- `app/Services/Cmf`: aturan penomoran dokumen.
-- `config/cmf.php`: katalog tipe dokumen dan konfigurasi field.
-- `database/migrations`: migrasi tabel Laravel dan tabel dokumen CMF.
-- `routes`: route web, API, channel, dan console.
-- `resources/views`: layout, dashboard, form/list/detail dokumen, dan master anggota.
-- `resources/css` dan `resources/js`: sumber style dan interaksi aplikasi.
-- `storage`: cache, session, log, dan file runtime Laravel; jangan hapus data runtime secara manual.
-
-## Login dan master anggota
-
-Login memakai NIK serta password dari kolom `password_hash` di `mst_anggota`. Model `User` menetapkan tabel `mst_anggota`, primary key `id_anggota`, dan menonaktifkan timestamp Eloquent. Anggota dengan `status_hapus` atau `freeze` aktif tidak dapat login. Jangan mengubah nama atau struktur tabel master melalui refactor CMF.
-
-## Perilaku dokumen
-
-- Setiap tipe dokumen memiliki counter mandiri per tahun. Nomor berformat `001/KODE/TI/BULAN_ROMAWI/TAHUN` dan dialokasikan saat dokumen disimpan.
-- Formulir dapat dibuat mandiri; nomor referensi dokumen lain bersifat opsional kecuali terisi otomatis dari dokumen terkait.
-- **Simpan Draft** menyimpan draft ke database. Isian yang belum disimpan dipertahankan sementara di session storage browser saat berpindah bagian/menu.
-- Daftar Dokumen mendukung pencarian otomatis, filter tipe dan bulan, serta ekspor CSV yang dapat dibuka di Excel.
-- Detail dokumen menyediakan tampilan cetak A4 untuk dicetak atau disimpan sebagai PDF melalui dialog cetak browser, serta ekspor CSV individual.
-- Pilihan penanggung jawab mengambil anggota dari `mst_anggota`; form juga mendukung teks bebas.
-
-## Validasi
-
-Working tree ini tidak memiliki folder `tests/` atau `phpunit.xml`, jadi belum ada test suite aplikasi yang bisa dijalankan. Pemeriksaan dasar yang tersedia:
-
-```sh
-php artisan route:list
-php artisan view:cache
-npm run production
+```bash
+git clone <repository-url>
+cd <project-directory>
 ```
+
+The repository URL is not configured in this checkout; replace the placeholder with the team's clone URL.
+
+### Install PHP dependencies
+
+```bash
+composer install
+```
+
+### Configure the environment
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Set these variables in the local `.env` file. Never commit `.env` or real credentials.
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_NAME` | Laravel application name |
+| `APP_ENV` | Environment name, such as `local` or `production` |
+| `APP_KEY` | Encryption key generated by `php artisan key:generate` |
+| `APP_DEBUG` | Detailed exception output; disable in production |
+| `APP_URL` | Canonical application URL |
+| `DB_CONNECTION` | Database driver; default is `mysql` |
+| `DB_HOST`, `DB_PORT` | Database host and port |
+| `DB_DATABASE` | Database/schema name |
+| `DB_USERNAME`, `DB_PASSWORD` | Database credentials |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile credentials required for login |
+| `CSP_MODE` | `enforce` sends an enforcing CSP; `report-only` sends a report-only CSP |
+| `CMF_INITIAL_ADMIN_NIK` | NIK assigned the `admin` role when the role migration runs; defaults to `12345` if unset |
+| `CACHE_DRIVER`, `SESSION_DRIVER` | Laravel cache and session backends. Use shared backends across web servers when IP lockout must be shared. |
+
+The provided `.env.example` uses a local MySQL database named `fcm`, username `root`, and an empty password. Change these values for your local setup. Turnstile keys must be obtained for the host used to access the application; verification also checks the request hostname and the `login` action.
+
+### Configure MySQL and the existing member table
+
+Create the local database and set the `DB_*` values. Before running migrations, provision `mst_anggota` with the columns used by the application: `id_anggota`, `nik`, `nama`, `jenis_kelamin`, `email`, `status_hapus`, `freeze`, and `password_hash`. The role migration adds `role` when the table exists. It skips when the table is absent, so provision it first.
+
+### Run migrations
+
+```bash
+php artisan migrate
+```
+
+This runs Laravel's scaffold migrations, creates CMF document and sequence tables, adds document status, and adds/assigns the member role. The role migration assigns `admin` to `CMF_INITIAL_ADMIN_NIK`; set that value deliberately before migration. Do not run `migrate:fresh` or `db:wipe` against a database containing business data.
+
+`DatabaseSeeder::run()` is empty; there is no application data seeder.
+
+### Install frontend dependencies and build assets
+
+```bash
+npm install
+npm run development
+```
+
+Available scripts are `dev`, `development`, `watch`, `watch-poll`, `hot`, `prod`, and `production`. Use `npm run production` for the production asset build. Laravel Mix compiles sources from `resources/` into `public/css` and `public/js` and updates `public/mix-manifest.json`.
+
+### Start the application
+
+```bash
+php artisan serve
+```
+
+The default local URL is `http://127.0.0.1:8000`. Sign in with an active NIK in `mst_anggota`, its stored password, and a valid Turnstile response.
+
+## 6. Project Structure
+
+| Path | Responsibility |
+| --- | --- |
+| `app/Http/Controllers` | Login, dashboard, member, and CMF request handling |
+| `app/Http/Middleware` | Authentication redirects, administrator authorization, CSRF/session framework middleware, and CSP response header |
+| `app/Models` | The `mst_anggota` user model and seven JSON-backed CMF document models |
+| `app/Services/Cmf` | Document numbering, document-reference rules, and XLSX template editing |
+| `config/cmf.php` | Document catalogue, field schemas, workflow ordering, and member fields |
+| `database/migrations` | Laravel scaffold tables and CMF tables; the external `mst_anggota` schema is not created here |
+| `resources/views` | Blade layouts, forms, lists, detail pages, and the shared print template |
+| `resources/js`, `resources/css` | Frontend interactions and application/print styling |
+| `public` | Compiled assets and the Laravel public entry point |
+| `routes` | Web, API, channel, and console route definitions |
+| `docs` | Developer and PDF maintenance documentation |
+| `Form Change Management.xlsx` | Source workbook used by the Excel export service |
+
+## 7. Authentication and Authorization
+
+`App\Models\User` authenticates against `mst_anggota`, with primary key `id_anggota`, NIK as the login name, and `password_hash` as the password column. Login also requires `status_hapus = 0` and `freeze = 0`. The model disables Eloquent timestamps for this table and hides the password hash from serialization.
+
+All dashboard and document routes require `auth`. The `/master-anggota` CRUD routes additionally require the `admin` middleware, which calls `User::isAdmin()`. The sidebar also hides the member link from non-admins, but route middleware is the access-control boundary. Login uses Cloudflare Turnstile and an IP-keyed limiter backed by Laravel's cache. Logout invalidates the session and regenerates its CSRF token.
+
+## 8. Document Management
+
+Each document type has a model/table and uses a JSON `data` column whose accepted fields are defined in `config/cmf.php`. A separate `document_sequences` table allocates a number per type and year when a document is saved. The number preview does not reserve a sequence. A draft receives its number when the draft is actually saved.
+
+The CR list is the main `Daftar Dokumen` view. A CR detail view displays available child types in tabs. Child forms can be opened separately, but a completed non-CR document must select a CR. Drafts may be saved before references are complete. A CR may have at most one document of each child type; RB additionally selects a DPR and BARB selects an RB. See [Code Documentation](docs/CODE_DOCUMENTATION.md) for schema and workflow details.
+
+## 9. PDF Export
+
+PDF output is an HTML print view rendered by the browser, not a server-side PDF conversion. Users choose an individual document or the CR and descendants, then use the print dialog's **Save as PDF** destination. The shared template and print rules are documented in [PDF Documentation](docs/PDF_DOCUMENTATION.md).
+
+## 10. Configuration and Environment Variables
+
+Environment values are loaded through Laravel configuration, chiefly `config/app.php`, `config/database.php`, `config/session.php`, `config/cache.php`, `config/services.php`, and `config/security.php`. After changing environment values in a deployment that uses cached configuration, refresh the config cache using Laravel's standard deployment process. No real key or password is documented here.
+
+## 11. Troubleshooting
+
+- **Login reports that security verification is not configured:** set both Turnstile keys and confirm the configured Turnstile hostname matches `APP_URL`'s host.
+- **Login remains rate-limited after a refresh or in another browser window:** the limiter is keyed by IP and uses the configured cache store. Wait for the timer; ensure multiple servers share the same cache backend.
+- **`mst_anggota` or a required column is missing:** provision the existing master schema before using the application. The supplied migrations do not create the table.
+- **The first configured administrator is not an admin:** confirm `CMF_INITIAL_ADMIN_NIK` was set before the role migration. Migrations are one-time records; do not edit production data casually to retry it.
+- **Assets are missing or stale:** run `npm install` and the appropriate Mix build; verify `public/mix-manifest.json` and the compiled assets.
+- **Print CSS is missing:** ensure the `public/css/print.css` Mix entry was compiled and the browser can load it. Print output is rendered by the client browser.
+- **XLSX export fails:** confirm the root-level `Form Change Management.xlsx` is present and PHP has DOM, XML, and Zip extensions enabled.
+- **A schema change seems to have removed data:** do not use `migrate:fresh` or `db:wipe`; review migration status and take a backup before any database change.
+
+## 12. Documentation Index
+
+- [Code Documentation](docs/CODE_DOCUMENTATION.md)
+- [PDF Documentation](docs/PDF_DOCUMENTATION.md)
+
+## Maintenance Notes
+
+This checkout contains no `tests/` directory or PHPUnit configuration. On 2026-11-25, the npm dependency tree reported 91 audit findings (5 low, 60 moderate, 26 high, 0 critical). Composer reported 7 advisories across 2 packages, including a critical Laravel TokenGuard advisory; the default `/api/user` route uses the `auth:api` token guard. Treat this as a production blocker until the framework/route exposure is remediated and verified. Dependency upgrades or auth changes were not applied because this cleanup preserves existing behavior and the Laravel Mix/Tailwind stack; review that security change separately and urgently.

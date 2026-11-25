@@ -194,3 +194,6 @@ html[data-theme="dark"] .form-navigation .form-button-save-changes:hover { borde
 /* Prevent interaction with the Turnstile frame while login is rate-limited. */
 .login-page form.is-locked .cf-turnstile { pointer-events: none; opacity: .55; }
 .login-page form.is-locked button { cursor: not-allowed; opacity: .6; }
+.choice-option-square span::before { border-radius: 2px !important; }
+.choice-option-square input:checked + span::before { content: '✔'; border-color: #1769aa; background: #fff; color: #1769aa; box-shadow: none; font-size: 11px; line-height: 11px; text-align: center; }
+html[data-theme="dark"] .choice-option-square input:checked + span::before { border-color: #57a1d2; background: #101e2d; color: #a8d7f8; }

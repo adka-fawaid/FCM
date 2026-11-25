@@ -6,6 +6,9 @@
         $field['type'] = 'select';
         $field['options'] = $referenceOptions[$name] ?? [];
     }
+    if ($field['type'] === 'radio' && is_array($value)) {
+        $value = reset($value);
+    }
     $tableRows = is_array($value) ? array_values(array_filter($value, 'is_array')) : [[]];
     $selectedMember = $members->first(function ($memberOption) use ($value) { return is_scalar($value) && (string) $value === $memberOption->nama . ' (' . $memberOption->nik . ')'; });
     $memberDisplayValue = $selectedMember ? $selectedMember->nik . ' - ' . $selectedMember->nama : (is_scalar($value) ? $value : '');
@@ -49,7 +52,7 @@
         @if (!empty($field['help'])) <p class="cmf-field-help">{{ $field['help'] }}</p> @endif
         <div class="choice-grid">
             @foreach ($field['options'] as $option)
-                <label class="choice-option"><input type="checkbox" name="data[{{ $name }}][]" value="{{ $option }}" {{ is_array($value) && in_array((string) $option, array_map('strval', $value), true) ? 'checked' : '' }}><span>{{ $option }}</span></label>
+                <label class="choice-option choice-option-square"><input type="checkbox" name="data[{{ $name }}][]" value="{{ $option }}" {{ is_array($value) && in_array((string) $option, array_map('strval', $value), true) ? 'checked' : '' }}><span>{{ $option }}</span></label>
             @endforeach
         </div>
     </fieldset>
@@ -59,7 +62,7 @@
         @if (!empty($field['help'])) <p class="cmf-field-help">{{ $field['help'] }}</p> @endif
         <div class="choice-grid">
             @foreach ($field['options'] as $option)
-                <label class="choice-option"><input type="radio" name="data[{{ $name }}]" value="{{ $option }}" {{ (string) $value === (string) $option ? 'checked' : '' }}><span>{{ $option }}</span></label>
+                <label class="choice-option{{ (($field['appearance'] ?? null) === 'square') ? ' choice-option-square' : '' }}"><input type="radio" name="data[{{ $name }}]" value="{{ $option }}" {{ (string) $value === (string) $option ? 'checked' : '' }}><span>{{ $option }}</span></label>
             @endforeach
         </div>
     </fieldset>

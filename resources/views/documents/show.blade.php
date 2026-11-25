@@ -28,6 +28,11 @@
                     <summary class="secondary-action"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>Ekspor PDF</summary>
                     <div class="document-export-options">
                         <a href="{{ route('documents.module.print', ['type' => $type, 'id' => $document->id, 'scope' => 'cr']) }}" target="_blank" rel="noopener">CR saja</a>
+                        @foreach (config('cmf.workflow_order', []) as $relatedType)
+                            @foreach (($relatedDocuments[$relatedType] ?? collect()) as $relatedDocument)
+                                <a href="{{ route('documents.module.print', ['type' => $relatedType, 'id' => $relatedDocument->id]) }}" target="_blank" rel="noopener">{{ config('cmf.documents.' . $relatedType . '.code') }} saja · {{ $relatedDocument->document_number }}</a>
+                            @endforeach
+                        @endforeach
                         <a href="{{ route('documents.module.print', ['type' => $type, 'id' => $document->id, 'scope' => 'all']) }}" target="_blank" rel="noopener">CR dan semua turunannya</a>
                     </div>
                 </details>

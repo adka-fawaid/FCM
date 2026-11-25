@@ -1,7 +1,11 @@
 @if ($column['type'] === 'textarea')
     <textarea name="{{ $name }}" rows="2" aria-label="{{ $column['label'] }}">{{ $value }}</textarea>
 @elseif ($column['type'] === 'select')
-    <select name="{{ $name }}" aria-label="{{ $column['label'] }}"><option value="">Pilih...</option>@foreach ($column['options'] as $option)<option value="{{ $option }}" {{ (string) $value === (string) $option ? 'selected' : '' }}>{{ $option }}</option>@endforeach</select>
+    <div class="cmf-table-choice" role="radiogroup" aria-label="{{ $column['label'] }}">
+        @foreach ($column['options'] as $option)
+            <label><input type="radio" name="{{ $name }}" value="{{ $option }}" {{ (string) $value === (string) $option ? 'checked' : '' }}><span>{{ $option }}</span></label>
+        @endforeach
+    </div>
 @elseif (in_array($column['name'], config('cmf.member_fields'), true))
     @php
         $selectedMember = $members->first(function ($memberOption) use ($value) { return (string) $value === $memberOption->nama . ' (' . $memberOption->nik . ')'; });

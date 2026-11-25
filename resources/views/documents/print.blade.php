@@ -1,11 +1,11 @@
 @php
-    $printDocuments = [['meta' => $meta, 'document' => $document]];
+    $printDocuments = [['meta' => $meta, 'document' => $document, 'type' => $type]];
     if ($includeRelated) {
         $catalog = config('cmf.documents');
         foreach (config('cmf.workflow_order', []) as $relatedType) {
             if ($relatedType === 'cr' || !isset($catalog[$relatedType])) continue;
             foreach (($relatedDocuments[$relatedType] ?? collect()) as $relatedDocument) {
-                $printDocuments[] = ['meta' => $catalog[$relatedType], 'document' => $relatedDocument];
+                $printDocuments[] = ['meta' => $catalog[$relatedType], 'document' => $relatedDocument, 'type' => $relatedType];
             }
         }
     }
@@ -15,62 +15,77 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $document->document_number }} · {{ $includeRelated ? 'Rangkaian Dokumen' : $meta['title'] }}</title>
-    <style nonce="{{ $cspNonce }}">
-        * { box-sizing: border-box; }
-        body { margin: 0; color: #1e293b; background: #eef2f6; font: 14px/1.5 Arial, sans-serif; }
-        .print-toolbar { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px; background: #174f82; color: #fff; }
-        .print-toolbar button { border: 0; border-radius: 4px; padding: 9px 18px; background: #fff; color: #174f82; font-weight: 700; cursor: pointer; }
-        .print-toolbar span { font-size: 13px; }
-        main { width: 210mm; min-height: 297mm; margin: 22px auto; padding: 16mm; background: #fff; box-shadow: 0 2px 14px #1e293b20; }
-        main + main { break-before: page; }
-        header { padding-bottom: 16px; border-bottom: 2px solid #1e5f96; }
-        header strong { display: block; color: #174f82; font-size: 20px; }
-        header span { color: #64748b; font-size: 11px; letter-spacing: .08em; }
-        h1 { margin: 22px 0 4px; font-size: 20px; }
-        .document-number { margin: 0 0 18px; color: #174f82; font-weight: 700; }
-        section { margin-top: 19px; break-inside: avoid; }
-        section h2 { margin: 0 0 10px; padding-bottom: 5px; border-bottom: 1px solid #cbd5e1; color: #174f82; font-size: 15px; }
-        .document-values-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
-        .document-value-block { min-width: 0; break-inside: avoid; }
-        .document-value-wide { grid-column: 1 / -1; }
-        .document-value-block h3 { margin: 0 0 3px; color: #475569; font-size: 11px; }
-        .document-value-block p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .document-empty-value { color: #94a3b8; }
-        .cmf-table-scroll { overflow: visible; }
-        .cmf-dynamic-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-        .cmf-dynamic-table th, .cmf-dynamic-table td { padding: 5px; border: 1px solid #cbd5e1; text-align: left; }
-        @page { size: A4; margin: 12mm; }
-        @media print {
-            body { background: #fff; }
-            .print-toolbar { display: none; }
-            main { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
-        }
-        @media screen and (max-width: 700px) {
-            main { width: auto; min-height: 0; margin: 0; padding: 24px; }
-            .document-values-grid { grid-template-columns: 1fr; }
-            .document-value-wide { grid-column: auto; }
-        }
-    </style>
+    <title>{{ $document->document_number }} - {{ $meta['title'] }}</title>
+    <link rel="stylesheet" href="{{ mix('css/print.css') }}">
 </head>
 <body>
-    <div class="print-toolbar"><span>{{ $includeRelated ? 'CR dan seluruh dokumen turunannya' : 'CR saja' }}</span><button type="button" data-print-button>Cetak / Simpan PDF</button></div>
+    <div class="print-toolbar"><span>{{ $includeRelated ? 'CR dan seluruh dokumen turunannya' : $meta['title'] }}</span><button type="button" data-print-button>Cetak / Simpan PDF</button></div>
     @foreach ($printDocuments as $printItem)
-        @php $printMeta = $printItem['meta']; $printDocument = $printItem['document']; @endphp
-        <main>
-            <header><strong>PHAPROS</strong><span>CHANGE MANAGEMENT FORM</span></header>
-            <h1>{{ $printMeta['title'] }}</h1>
-            <p class="document-number">Nomor Dokumen: {{ $printDocument->document_number }}</p>
+        @php
+            $printMeta = $printItem['meta'];
+            $printDocument = $printItem['document'];
+            $printType = $printItem['type'];
+            $printTitle = $printType === 'cr' ? 'FORM PERMINTAAN PERUBAHAN' : mb_strtoupper($printMeta['title'], 'UTF-8');
+            $sectionCodes = [
+                'cr' => ['A', 'B', 'C', 'D'],
+                'cia' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'],
+                'vld' => ['A', 'B', 'C', 'D', 'F', 'G'],
+                'uat' => ['A', 'B', 'C', 'D', 'E', 'F'],
+                'dpr' => ['A', 'B', 'C', 'D', 'E', 'E', 'F', 'G'],
+                'rb' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'G'],
+                'barb' => ['A', 'B', 'C', 'D'],
+            ];
+            $documentNumberLabels = [
+                'cr' => 'Nomor RFC', 'cia' => 'Nomor CIA', 'vld' => 'Nomor Validasi',
+                'uat' => 'Nomor UAT / Penerimaan Operasional', 'dpr' => 'Nomor Deployment',
+                'rb' => 'Nomor Rollback Plan', 'barb' => 'Nomor Dokumen Berita Acara Rollback',
+            ];
+        @endphp
+        <main class="print-document">
+            <table class="print-page-frame">
+                <thead><tr class="print-page-top-margin"><td></td></tr></thead>
+                <tfoot><tr class="print-page-bottom-margin"><td></td></tr></tfoot>
+                <tbody>
+                <tr class="print-title-row"><td>
+                    <h1>{{ $printTitle }}</h1>
+                    @if ($printType === 'cr')
+                        <p class="print-subtitle">CHANGE REQUEST FORM (RFC)</p>
+                    @endif
+                </td></tr>
             @foreach ($printMeta['sections'] as $section)
-                <section>
-                    <h2>{{ $section['title'] }}</h2>
-                    <div class="document-values-grid">
+                <tr class="print-section-row"><td><section class="print-section">
+                    <h2>{{ ($sectionCodes[$printType][$loop->index] ?? null) ? $sectionCodes[$printType][$loop->index] . '. ' : '' }}{{ mb_strtoupper($section['title'], 'UTF-8') }}</h2>
+                    @php $printColumns = $printType === 'cr' && $loop->first ? 4 : 2; @endphp
+                    <table class="print-form-table print-columns-{{ $printColumns }}">
+                        @if ($printColumns === 4)
+                            <colgroup><col class="print-col-label"><col class="print-col-value"><col class="print-col-label"><col class="print-col-value"></colgroup>
+                        @else
+                            <colgroup><col class="print-col-label"><col class="print-col-value"></colgroup>
+                        @endif
+                        <tbody>
+                        @if ($loop->first)
+                            @if ($printColumns === 4)
+                                @php $applicationDate = data_get($printDocument->data, 'tanggal_pengajuan'); @endphp
+                                <tr class="print-value-row print-cr-number-row">
+                                    <th>{{ $documentNumberLabels[$printType] ?? 'Nomor Dokumen' }}</th>
+                                    <td>{{ $printDocument->document_number }}</td>
+                                    <th>Tgl. Pengajuan RFC</th>
+                                    <td>@if ($applicationDate) {{ \Carbon\Carbon::parse($applicationDate)->format('d/m/Y') }} @endif</td>
+                                </tr>
+                            @else
+                                <tr class="print-value-row"><th>{{ $documentNumberLabels[$printType] ?? 'Nomor Dokumen' }}</th><td colspan="{{ $printColumns - 1 }}">{{ $printDocument->document_number }}</td></tr>
+                            @endif
+                        @endif
                         @foreach ($section['fields'] as $field)
-                            @include('documents.partials.value', ['field' => $field, 'document' => $printDocument])
+                            @if ($printColumns === 4 && $field['name'] === 'tanggal_pengajuan') @continue @endif
+                            @include('documents.partials.print-field', ['field' => $field, 'printDocument' => $printDocument])
                         @endforeach
-                    </div>
-                </section>
+                        </tbody>
+                    </table>
+                </section></td></tr>
             @endforeach
+                </tbody>
+            </table>
         </main>
     @endforeach
     <script src="{{ mix('js/print.js') }}" defer></script>

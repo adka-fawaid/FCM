@@ -421,3 +421,6 @@ html[data-theme="dark"] .member-modal-close { background: #203b55; color: #b5dcf
 html[data-theme="dark"] .member-modal-backdrop,
 html[data-theme="dark"] .confirm-modal { background: rgba(3, 10, 18, .72); }
 @media (max-width: 560px) { .theme-toggle { width: 36px; height: 36px; flex-basis: 36px; } }
+.cmf-dynamic-table .cmf-table-choice { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+.cmf-dynamic-table .cmf-table-choice label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-size: 11px; }
+.cmf-dynamic-table .cmf-table-choice input { width: 13px !important; min-width: 13px !important; height: 13px !important; margin: 0; padding: 0 !important; border: 0; box-shadow: none; accent-color: #1769aa; }
