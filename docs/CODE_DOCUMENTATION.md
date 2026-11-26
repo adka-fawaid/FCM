@@ -27,20 +27,20 @@ The global CSP middleware is applied before route handling and adds a nonce to s
 | Path | Purpose and connections |
 | --- | --- |
 | `app/Http/Controllers/Auth` | Guest login, Turnstile validation, IP-keyed lockout, and logout/session invalidation. |
-| `app/Http/Controllers/Cmf/DocumentController.php` | Routes document list, form, save, detail, print, XLSX export, and deletion operations. It delegates numbering and reference decisions to services. |
+| `app/Http/Controllers/Cmf/DocumentController.php` | Routes document list, form, save, detail, PDF print view, and deletion operations. It delegates numbering and reference decisions to services. |
 | `app/Http/Controllers/DashboardController.php` | Counts all configured document models and collects recent records for the dashboard. |
 | `app/Http/Controllers/MasterAnggotaController.php` | Searches, reactivates, edits, shows, and disables records in the pre-existing `mst_anggota` table. |
 | `app/Http/Middleware/EnsureAdmin.php` | Rejects non-admin sessions with HTTP 403. Registered as route middleware `admin`. |
 | `app/Http/Middleware/AddContentSecurityPolicy.php` | Creates a per-request nonce and sets enforcing or report-only CSP. Registered in the global middleware stack. |
 | `app/Models/Cmf` | Seven concrete table models extend `CmfDocument`, which casts JSON `data` to an array. |
-| `app/Services/Cmf` | Sequence allocation, reference option/uniqueness rules, and XLSX package editing. |
+| `app/Services/Cmf` | Sequence allocation and reference option/uniqueness rules. |
 | `config/cmf.php` | Single catalogue for type codes, model/table mappings, workflow order, field validation/rendering metadata, and member fields. |
 | `database/migrations` | Laravel scaffold tables, CMF tables, status column, and an additive role migration for `mst_anggota`. |
 | `resources/views` | Blade pages, shared layout/partials, and common print template. |
 | `resources/js` | Vanilla JavaScript entry modules required by `resources/js/app.js` and the print-specific entry. |
 | `resources/css` | Tailwind application entry and imported page/theme styles; `print.css` is compiled as a separate print asset. |
 | `webpack.mix.js` | Mix entry points for `app.js`, `print.js`, `app.css`, and `print.css`. |
-| `Form Change Management.xlsx` | Workbook template read by `DocumentWorkbookExportService`; it is not a Composer/NPM dependency. |
+| `Form Change Management.xlsx` | Reference workbook for the original form layout; it is not used by an application export route. |
 
 `resources/js/app.js` imports `cmf-form`, `sidebar-menu`, `delete-confirm`, `member-modals`, `member-autocomplete`, `auto-filter`, `history-back`, `theme-switch`, `login`, `document-references`, `document-detail-tabs`, and `account-menu`. These modules are event-driven and return early when their page-specific DOM hooks are absent. The print page uses the separate `resources/js/print.js` entry.
 
@@ -56,13 +56,12 @@ All web routes use the `web` middleware group. Except for guest routes and the r
 | GET | `/dashboard` | `dashboard` | `DashboardController@index` | `auth` | Dashboard totals and recent records. |
 | POST | `/logout` | `logout` | `LogoutController@logout` | `auth` | Ends the current session. |
 | GET | `/entry-form` | `entry-form` | Redirect | `auth` | Redirects to CR creation. |
-| GET | `/documents`, `/documents/all` | `documents.home`, `documents.all` | `DocumentController@all` | `auth` | CR-focused archive, related print choices, search, and month filter. |
+| GET | `/documents`, `/documents/all` | `documents.home`, `documents.all` | `DocumentController@all` | `auth` | CR-focused archive, search, and month filter. |
 | GET | `/documents/{type}` | `documents.module.index` | `DocumentController@index` | `auth` | Per-type list. |
 | GET | `/documents/{type}/create` | `documents.module.create` | `DocumentController@create` | `auth` | New or session-resumed draft form. |
 | POST | `/documents/{type}` | `documents.module.store` | `DocumentController@store` | `auth` | Validates and creates a document. |
 | GET | `/documents/{type}/{id}` | `documents.module.show` | `DocumentController@show` | `auth` | Document detail; CR detail includes related tabs. |
 | GET | `/documents/{type}/{id}/print` | `documents.module.print` | `DocumentController@printDocument` | `auth` | Renders a print view. `scope=all` is honored for a CR. |
-| GET | `/documents/{type}/{id}/export.xlsx` | `documents.module.export` | `DocumentController@exportWorkbook` | `auth` | Downloads the workbook based on the related CR. |
 | GET | `/documents/{type}/{id}/edit` | `documents.module.edit` | `DocumentController@edit` | `auth` | Loads a saved document into its form. |
 | PUT | `/documents/{type}/{id}` | `documents.module.update` | `DocumentController@update` | `auth` | Updates a saved document and handles draft/workflow navigation. |
 | DELETE | `/documents/{type}/{id}` | `documents.module.destroy` | `DocumentController@destroy` | `auth` | Deletes a document when dependency rules allow it. |
@@ -108,13 +107,12 @@ All web routes use the `web` middleware group. Except for guest routes and the r
 
 ### `Cmf\DocumentController`
 
-- `all(Request $request, DocumentReferenceService $referenceService)`: queries CR only, applies text and `YYYY-MM` filters, paginates 15, and preloads related documents for print menu options.
+- `all(Request $request)`: queries CR only, applies text and `YYYY-MM` filters, and paginates 15.
 - `index(Request $request, $type)`: validates the type against the configured catalogue, searches document number/reference/JSON text, filters by creation month, and paginates 15.
 - `create(Request $request, $type, DocumentNumberService $numberService, DocumentReferenceService $referenceService)`: resumes the current user's saved draft ID from session when it is still a draft; resolves selected CR/DPR/RB references; prepares member/reference options and a non-reserving number preview.
 - `store(Request $request, $type, DocumentNumberService $numberService, DocumentReferenceService $referenceService)`: validates schema-driven fields, validates references inside a DB transaction, allocates the number inside that transaction, and stores JSON, status, creator ID, and logical CR reference. Draft save redirects to edit; `continue_to` can advance to the next configured workflow type.
 - `show($type, $id, DocumentReferenceService $referenceService)`: loads the type's document and, for CR, all related child collections for detail tabs.
 - `printDocument($type, $id, Request $request, DocumentReferenceService $referenceService)`: loads one document; for CR plus `scope=all`, supplies its descendants; renders `documents.print` HTML.
-- `exportWorkbook($type, $id, DocumentReferenceService $referenceService, DocumentWorkbookExportService $exportService)`: resolves a child to its CR when needed, supplies related records, creates a temporary workbook, and returns an XLSX download that is deleted after send.
 - `edit($type, $id, DocumentReferenceService $referenceService)`: loads a document, selected references, options, member options, and current document number.
 - `update(Request $request, $type, $id, DocumentReferenceService $referenceService)`: validates and writes the data/reference/status in a transaction; manages the draft session key and optional list/next-step navigation.
 - `destroy($type, $id, DocumentReferenceService $referenceService)`: blocks deletion of a CR that has descendants, a DPR used by an RB, or an RB used by a BARB; otherwise deletes the selected row.
@@ -172,10 +170,6 @@ The sequence uniqueness key is `(document_type, document_year)`. Numbering is pe
 - `childOptions(...)` removes already-consumed DPR/RB numbers while preserving the current edit selection and attaches the child CR number for client-side filtering.
 - `validateChildSelection(...)` verifies existence, same-CR ownership, and single use of the selected deployment/rollback record.
 - `referenceIsUsedByType(...)`, `usedCrNumbers(...)`, and `crNumberFor(...)` implement the uniqueness queries and legacy reference fallback.
-
-### `DocumentWorkbookExportService`
-
-`create($cr, array $relatedDocuments)` copies the repository's `Form Change Management.xlsx` to a temporary path, edits workbook package XML with `ZipArchive`, `DOMDocument`, and `DOMXPath`, fills the corresponding worksheet for the CR and first related record of each configured type, removes the template worksheet named `x`, and returns the temporary XLSX path. It has private helpers for relationship discovery, shared strings, worksheet XML, label matching, merged cells, option writing, table-row insertion, cell addressing, and fallback placement. The controller streams the result and deletes it after send.
 
 ## G. Middleware and Security
 

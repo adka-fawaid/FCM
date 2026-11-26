@@ -38,8 +38,6 @@ Route::middleware('auth')->group(function () {
         ->name('documents.module.show');
     Route::get('/documents/{type}/{id}/print', [DocumentController::class, 'printDocument'])
         ->name('documents.module.print');
-    Route::get('/documents/{type}/{id}/export.xlsx', [DocumentController::class, 'exportWorkbook'])
-        ->name('documents.module.export');
     Route::get('/documents/{type}/{id}/edit', [DocumentController::class, 'edit'])
         ->name('documents.module.edit');
     Route::put('/documents/{type}/{id}', [DocumentController::class, 'update'])

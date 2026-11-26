@@ -36,7 +36,6 @@
                         <a href="{{ route('documents.module.print', ['type' => $type, 'id' => $document->id, 'scope' => 'all']) }}" target="_blank" rel="noopener">CR dan semua turunannya</a>
                     </div>
                 </details>
-                <a class="secondary-action" href="{{ route('documents.module.export', [$type, $document->id]) }}"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>Ekspor Excel</a>
             @else
                 <a class="secondary-action" href="{{ route('documents.module.print', [$type, $document->id]) }}" target="_blank" rel="noopener"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2m-10-3h10v6H7z"/></svg>Cetak / Simpan PDF</a>
             @endif

@@ -14,7 +14,6 @@ The intended users are authenticated employees with the `user` role and administ
 - Configurable forms, search, month filters, drafts, edit, detail, and delete operations for Change Request (CR), Change Impact Analysis (CIA), Form Validation (VLD), User Acceptance Test (UAT), Deployment Plan and Result (DPR), Rollback Plan (RB), and Rollback Completion & Acceptance Certificate (BARB).
 - Reference selection and validation linking child documents to a CR. A rollback plan also selects a deployment; a rollback certificate selects a rollback plan.
 - Browser print layouts for an individual document or a CR with its related descendants. Printing is initiated through the browser's print dialog and can be saved as PDF.
-- Excel workbook export based on the root-level `Form Change Management.xlsx` template.
 
 ## 3. Technology Stack
 
@@ -26,7 +25,6 @@ The intended users are authenticated employees with the `user` role and administ
 | Authentication | Laravel session authentication using the `App\Models\User` model mapped to the existing `mst_anggota` table |
 | Views and frontend | Blade, vanilla JavaScript, CSS, Tailwind CSS 2 compatible PostCSS package |
 | Asset build | Laravel Mix 5.0.9, Webpack, PostCSS and Autoprefixer |
-| Spreadsheet export | PHP DOM/XML and Zip extensions edit an XLSX template; there is no spreadsheet package dependency. |
 | PDF output | Browser-native printing of a Blade/HTML view. The application does not install a server-side PDF library. |
 
 The verified local asset toolchain is Node.js 22.23.4 and npm 10.9.9. The repository does not declare a Node `engines` range.
@@ -120,7 +118,7 @@ The default local URL is `http://127.0.0.1:8000`. Sign in with an active NIK in 
 | `app/Http/Controllers` | Login, dashboard, member, and CMF request handling |
 | `app/Http/Middleware` | Authentication redirects, administrator authorization, CSRF/session framework middleware, and CSP response header |
 | `app/Models` | The `mst_anggota` user model and seven JSON-backed CMF document models |
-| `app/Services/Cmf` | Document numbering, document-reference rules, and XLSX template editing |
+| `app/Services/Cmf` | Document numbering and document-reference rules |
 | `config/cmf.php` | Document catalogue, field schemas, workflow ordering, and member fields |
 | `database/migrations` | Laravel scaffold tables and CMF tables; the external `mst_anggota` schema is not created here |
 | `resources/views` | Blade layouts, forms, lists, detail pages, and the shared print template |
@@ -128,7 +126,7 @@ The default local URL is `http://127.0.0.1:8000`. Sign in with an active NIK in 
 | `public` | Compiled assets and the Laravel public entry point |
 | `routes` | Web, API, channel, and console route definitions |
 | `docs` | Developer and PDF maintenance documentation |
-| `Form Change Management.xlsx` | Source workbook used by the Excel export service |
+| `Form Change Management.xlsx` | Reference workbook for the original form layout; no longer used for an application export |
 
 ## 7. Authentication and Authorization
 
@@ -158,7 +156,6 @@ Environment values are loaded through Laravel configuration, chiefly `config/app
 - **The first configured administrator is not an admin:** confirm `CMF_INITIAL_ADMIN_NIK` was set before the role migration. Migrations are one-time records; do not edit production data casually to retry it.
 - **Assets are missing or stale:** run `npm install` and the appropriate Mix build; verify `public/mix-manifest.json` and the compiled assets.
 - **Print CSS is missing:** ensure the `public/css/print.css` Mix entry was compiled and the browser can load it. Print output is rendered by the client browser.
-- **XLSX export fails:** confirm the root-level `Form Change Management.xlsx` is present and PHP has DOM, XML, and Zip extensions enabled.
 - **A schema change seems to have removed data:** do not use `migrate:fresh` or `db:wipe`; review migration status and take a backup before any database change.
 
 ## 12. Documentation Index

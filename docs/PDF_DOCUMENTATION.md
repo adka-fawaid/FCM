@@ -117,11 +117,10 @@ Page-break rules use browser print CSS (`break-inside` plus the legacy `page-bre
 ## H. Independent and Combined Exports
 
 - **CR only:** use the CR print URL with `scope=cr` or without `scope=all`.
-- **One child document:** open its own detail page and use its print action, or choose its type/document number from the CR detail/list export menu. The route receives that child's `{type}` and `{id}` and prints only that row.
+- **One child document:** open its own detail page and use its print action. The route receives that child's `{type}` and `{id}` and prints only that document.
 - **CR plus descendants:** use the CR print URL with `scope=all`. Only when the selected type is `cr` does the controller call `relatedDocuments()`. The view appends available children in configured workflow order, each as a separate printed document.
-- **Excel workbook:** this is a different feature and route. It exports the CR-based workbook template, rather than converting the print HTML to XLSX/PDF.
 
-These routes are authenticated. Route parameters are model IDs; child resolution to a CR is only needed by the Excel export path. The combined print path starts from the chosen CR ID and resolves children by its document number.
+These routes are authenticated. Route parameters are model IDs. The combined print path starts from the chosen CR ID and resolves children by its document number.
 
 ## I. How to Modify Print Templates
 
@@ -132,8 +131,7 @@ These routes are authenticated. Route parameters are model IDs; child resolution
 | Change field/choice/table value rendering | `resources/views/documents/partials/print-field.blade.php` |
 | Change fonts, colors, page dimensions/margins, cell widths, borders, spacing, or page-break behavior | `resources/css/print.css` |
 | Change the toolbar print action | `resources/views/documents/print.blade.php` and `resources/js/print.js` |
-| Add a document type | Add a model, a new additive migration, catalogue metadata in `config/cmf.php`, workflow order/references and, if workbook export should include it, a worksheet-name mapping in `DocumentWorkbookExportService`. Generic document routes use the config catalogue. Review dashboard, validation, deletion/reference rules, and print title mapping. |
-| Change Excel output rather than PDF | `app/Services/Cmf/DocumentWorkbookExportService.php` and the corresponding sheet in `Form Change Management.xlsx` |
+| Add a document type | Add a model, a new additive migration, catalogue metadata in `config/cmf.php`, and workflow order/references. Generic document routes use the config catalogue. Review dashboard, validation, deletion/reference rules, and print title mapping. |
 
 For a new scalar field, define its stable `name`, `label`, and `type` in the section schema. The form, request validation, detail view, and print partial consume that schema. For a dynamic table, also define `columns` and optional `default_rows`; keep the stored JSON row keys equal to each column's `name`. For options, use `radio` or `checkboxes` with an explicit `options` list. A radio may set `appearance => square` when the form/template requires square marks.
 
@@ -152,7 +150,6 @@ After CSS/template changes, run the existing Mix build and clear/recompile Blade
 | Browser date/title/page number appears | The application sets `@page` margin to zero and uses an in-document page frame. Verify the latest `print.css` is loaded, browser page-size/margin overrides are not active, and inspect the browser print preview. Browser-owned print controls cannot be set by `window.print()` JavaScript. |
 | Wrong paper size or scale | Set A4 portrait and scale 100%/default in the print dialog; confirm no browser extension overrides the page. |
 | Combined output omits child | Check that child `related_document` or `data.nomor_rfc` equals the selected CR's document number and the type is in `config/cmf.php` workflow order. |
-| Workbook export errors | Verify `Form Change Management.xlsx` at the repository root and the PHP DOM/XML/Zip extensions. The XLSX service is separate from print/PDF. |
 
 Useful checks from the repository root:
 
@@ -169,4 +166,4 @@ The project has no automated PDF regression suite. A browser print preview and a
 
 Laravel handles routing, sessions, validation, Blade rendering, and Eloquent. PDF conversion itself is delegated to the user's browser, so there is no Composer PDF-library version or server conversion configuration to maintain. `window.print()`, `@page`, table header/footer groups, collapsed table borders, and `break-inside` are browser features; verify them against the supported Chrome/Edge deployment baseline.
 
-The server-side application targets Laravel 8 and PHP 7.4 compatibility. Avoid PHP 8-only syntax in Blade/PHP. MySQL JSON columns and JSON-path query syntax are used by list/reference services. The spreadsheet exporter separately requires PHP DOM, XML, and Zip functionality and must not be mistaken for the PDF renderer.
+The server-side application targets Laravel 8 and PHP 7.4 compatibility. Avoid PHP 8-only syntax in Blade/PHP. MySQL JSON columns and JSON-path query syntax are used by list/reference services. PDF output is generated through the browser's print engine; there is no spreadsheet export service.
