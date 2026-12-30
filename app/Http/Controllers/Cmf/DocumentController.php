@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Cmf;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cmf\ChangeRequest;
+use App\Models\Cmf\Deployment;
+use App\Models\Cmf\RollbackPlan;
 use App\Models\User;
-use App\Services\Cmf\DocumentReferenceService;
 use App\Services\Cmf\DocumentNumberService;
+use App\Services\Cmf\DocumentReferenceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -98,6 +101,11 @@ class DocumentController extends Controller
                 $documentData[$field] = $number;
             }
         }
+        if ($type === 'uat' && empty($documentData['tanggal_uat'])) {
+            $documentData['tanggal_uat'] = $document && $document->created_at
+                ? $document->created_at->format('Y-m-d')
+                : Carbon::today()->format('Y-m-d');
+        }
         $referenceOptions = $referenceService->formOptions($type, $document, $selectedReferences);
 
         return view('documents.form', [
@@ -166,9 +174,63 @@ class DocumentController extends Controller
     {
         $meta = $this->documentType($type);
         $document = $meta['model']::findOrFail($id);
-        if (!is_array($document->data)) {
-            $document->data = is_string($document->data) ? (json_decode($document->data, true) ?: []) : [];
+        $printData = is_array($document->data) ? $document->data : [];
+        $documentDateFields = [
+            'cr' => 'tanggal_pengajuan',
+            'cia' => 'tanggal_cia',
+            'vld' => 'tanggal_validasi_dokumen',
+            'uat' => 'tanggal_uat',
+            'dpr' => 'tanggal_deployment',
+            'rb' => 'tanggal_rollback_dokumen',
+            'barb' => 'tanggal_berita_acara',
+        ];
+        $documentDateField = $documentDateFields[$type] ?? null;
+        if ($documentDateField && empty($printData[$documentDateField]) && $document->created_at) {
+            $printData[$documentDateField] = $document->created_at->format('Y-m-d');
         }
+
+        if ($type !== 'cr') {
+            $crNumber = $printData['nomor_rfc'] ?? $document->related_document;
+            if ($crNumber) {
+                $cr = ChangeRequest::query()
+                    ->where('document_number', $crNumber)
+                    ->first();
+                if ($cr && empty($printData['tanggal_rfc'])) {
+                    $crData = is_array($cr->data) ? $cr->data : [];
+                    $crCreatedAt = $cr->getAttribute('created_at');
+                    $printData['tanggal_rfc'] = !empty($crData['tanggal_pengajuan'])
+                        ? $crData['tanggal_pengajuan']
+                        : ($crCreatedAt instanceof Carbon ? $crCreatedAt->format('Y-m-d') : null);
+                }
+            }
+        }
+
+        if ($type === 'rb' && !empty($printData['nomor_deployment']) && empty($printData['tanggal_deployment'])) {
+            $deployment = Deployment::query()
+                ->where('document_number', $printData['nomor_deployment'])
+                ->first();
+            if ($deployment) {
+                $deploymentData = is_array($deployment->data) ? $deployment->data : [];
+                $deploymentCreatedAt = $deployment->getAttribute('created_at');
+                $printData['tanggal_deployment'] = !empty($deploymentData['tanggal_deployment'])
+                    ? $deploymentData['tanggal_deployment']
+                    : ($deploymentCreatedAt instanceof Carbon ? $deploymentCreatedAt->format('Y-m-d') : null);
+            }
+        }
+
+        if ($type === 'barb' && !empty($printData['nomor_rollback']) && empty($printData['tanggal_rollback_dokumen'])) {
+            $rollback = RollbackPlan::query()
+                ->where('document_number', $printData['nomor_rollback'])
+                ->first();
+            if ($rollback) {
+                $rollbackData = is_array($rollback->data) ? $rollback->data : [];
+                $rollbackCreatedAt = $rollback->getAttribute('created_at');
+                $printData['tanggal_rollback_dokumen'] = !empty($rollbackData['tanggal_rollback_dokumen'])
+                    ? $rollbackData['tanggal_rollback_dokumen']
+                    : ($rollbackCreatedAt instanceof Carbon ? $rollbackCreatedAt->format('Y-m-d') : null);
+            }
+        }
+        $document->data = $printData;
 
         $includeRelated = $type === 'cr' && $request->query('scope') === 'all';
         $relatedDocuments = $includeRelated
@@ -186,12 +248,18 @@ class DocumentController extends Controller
         $selectedReferences = $referenceService->selectedReferences($type, $document, $request);
         $references = $this->resolveReferences($type, $selectedReferences);
         $referenceOptions = $referenceService->formOptions($type, $document, $selectedReferences);
+        $documentData = $document->data ?: [];
+        if ($type === 'uat' && empty($documentData['tanggal_uat'])) {
+            $documentData['tanggal_uat'] = $document->created_at
+                ? $document->created_at->format('Y-m-d')
+                : Carbon::today()->format('Y-m-d');
+        }
 
         return view('documents.form', [
             'meta' => $meta,
             'type' => $type,
             'document' => $document,
-            'documentData' => $document->data ?: [],
+            'documentData' => $documentData,
             'members' => $this->memberOptions(),
             'crContextId' => $references['cr'] ? $references['cr']->id : null,
             'referenceOptions' => $referenceOptions,

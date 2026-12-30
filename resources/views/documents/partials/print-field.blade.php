@@ -17,15 +17,18 @@
     }
 @endphp
 
+@if (!empty($field['print_heading']))
+    <tr class="print-subheading-row"><th colspan="{{ $printColumns }}">{{ $field['print_heading'] }}</th></tr>
+@endif
+
 @if ($fieldType === 'textarea')
     <tr class="print-textarea-block"><td colspan="{{ $printColumns }}">
-        <strong class="print-textarea-label">{{ $field['label'] }}</strong>
+        @if (empty($field['print_hide_label']))<strong class="print-textarea-label">{{ $field['label'] }}</strong>@endif
         @if (!empty($field['help'])) <div class="print-field-help">{{ $field['help'] }}</div> @endif
         <div class="print-value print-value-multiline">{{ $displayValue }}</div>
     </td></tr>
 @elseif ($fieldType === 'table')
     <tr class="print-table-block"><td colspan="{{ $printColumns }}">
-        <strong class="print-textarea-label">{{ $field['label'] }}</strong>
         <table class="print-nested-table">
             <thead><tr>@foreach ($field['columns'] as $column)<th>{{ $column['label'] }}</th>@endforeach</tr></thead>
             <tbody>
@@ -48,7 +51,23 @@
             </tbody>
         </table>
     </td></tr>
-@elseif (in_array($fieldType, ['radio', 'checkboxes'], true))
+@elseif ($fieldType === 'checkboxes')
+    <tr class="print-choice-row">
+        <th>{{ $field['label'] }}</th>
+        <td colspan="{{ $printColumns - 1 }}">
+            @if (!empty($field['help'])) <div class="print-field-help">{{ $field['help'] }}</div> @endif
+            <div class="print-checkbox-grid">
+                @foreach (($field['options'] ?? []) as $option)
+                    @php $isSelected = in_array((string) $option, $selectedValues, true); @endphp
+                    <span class="print-option">
+                        <span class="print-mark">[<span class="print-mark-space">@if ($isSelected)&#10004;@endif</span>]</span>
+                        {{ $option }}
+                    </span>
+                @endforeach
+            </div>
+        </td>
+    </tr>
+@elseif ($fieldType === 'radio')
     <tr class="print-choice-row">
         <th>{{ $field['label'] }}</th>
         <td colspan="{{ $printColumns - 1 }}">

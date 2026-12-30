@@ -53,29 +53,30 @@ All seven documents share `documents/print.blade.php` and `documents/partials/pr
 
 | Type | Code | Configured model/table | Print title source |
 | --- | --- | --- | --- |
-| Change Request | CR | `ChangeRequest` / `cmf_change_requests` | Fixed `FORM PERMINTAAN PERUBAHAN`, with `CHANGE REQUEST FORM (RFC)` subtitle |
-| Change Impact Analysis | CIA | `ImpactAnalysis` / `cmf_impact_analyses` | Uppercase configured title |
-| Form Validation | VLD | `ValidationDocument` / `cmf_validations` | Uppercase configured title |
-| User Acceptance Test | UAT | `UatDocument` / `cmf_uat_documents` | Uppercase configured title |
-| Deployment Plan and Result | DPR | `Deployment` / `cmf_deployments` | Uppercase configured title |
-| Rollback Plan | RB | `RollbackPlan` / `cmf_rollback_plans` | Uppercase configured title |
-| Rollback Completion & Acceptance Certificate | BARB | `RollbackCertificate` / `cmf_rollback_certificates` | Uppercase configured title |
+| Change Request | CR | `ChangeRequest` / `cmf_change_requests` | `FORM PERMINTAAN PERUBAHAN` with the RFC subtitle |
+| Change Impact Analysis | CIA | `ImpactAnalysis` / `cmf_impact_analyses` | Uppercase configured document title |
+| Form Validation | VLD | `ValidationDocument` / `cmf_validations` | Uppercase configured document title |
+| User Acceptance Test | UAT | `UatDocument` / `cmf_uat_documents` | Uppercase configured document title |
+| Deployment Plan and Result | DPR | `Deployment` / `cmf_deployments` | Uppercase configured document title |
+| Rollback Plan | RB | `RollbackPlan` / `cmf_rollback_plans` | Uppercase configured document title |
+| Rollback Completion & Acceptance Certificate | BARB | `RollbackCertificate` / `cmf_rollback_certificates` | Uppercase configured document title |
 
-Section labels and field order are derived from `config('cmf.documents.<type>.sections')`. The print view adds a document number row to the first section. CR's first section has a four-column first row for the RFC number and request date; other sections/documents use the configured print table layout.
+Document titles are printed above the sheet sections. Section labels, field order, print subheadings, and fixed notes are derived from `config('cmf.documents.<type>.sections')`. The first section starts with a four-cell document-number/document-date row, followed by its fields. Section codes follow the matching Excel sheet, including repeated E/G codes where present.
 
 ## E. Data Mapping
 
 `CmfDocument` casts the database JSON `data` column to a PHP array. The controller passes that record to the print view. The partial reads each field with `data_get($printDocument->data, $field['name'])`.
 
 - **Text/date/number:** scalar values are printed in a bordered value cell. Dates are formatted `d/m/Y`; an unparseable date falls back to its stored text.
-- **Textarea:** prints the configured field label, optional help text, and saved value in a multiline answer box. An empty value leaves the answer area blank.
+- **Textarea:** prints the configured field label, optional printable help text, and saved value in a multiline answer box. Form-only placeholders are not printed.
 - **Radio:** one stored scalar is compared with the configured option values. The selected option receives a check mark inside round notation; other options show an empty round marker.
-- **Checkboxes:** stored arrays are compared against every configured option. Selected options show a check mark in square notation; others show an empty square marker.
+- **Checkboxes:** stored arrays are compared against every configured option in a two-column grid. Selected options show a check mark in square notation; others show an empty square marker.
 - **Table:** saved rows are used when present; otherwise configured `default_rows` are printed, and when no defaults exist three empty rows are used. Table cell select/options are shown as square choices.
+- **Table labels:** the table's configured column headers are the printed headings; the extra input-field title is omitted to avoid duplicate headings.
 - **Empty values:** ordinary scalar cells remain empty. Choice fields still show each available option and an empty marker so the form is printable and fillable.
 - **Related documents:** each print item uses its own model's `data`; the common `related_document` and configured JSON reference fields are used to locate descendants. No separate header/footer summary is generated for each child.
 
-The template does not query the database from Blade. All related records are prepared by the controller/service and passed to the view.
+The template does not query the database from Blade. The controller supplies each document date from saved data (or its creation date when the document-date field is empty) and resolves missing RFC/deployment/rollback reference dates from linked documents.
 
 ## F. Layout and Styling
 
@@ -86,12 +87,12 @@ All printable layout rules are in `resources/css/print.css`.
 | Page | A4 portrait through `@page`. |
 | Browser margin | `@page` margin is zero to leave no area for browser-generated date/title/page headers and footers. |
 | Document margins | A repeated outer table header/footer spacer reserves 16 mm at both top and bottom on each page. Horizontal content padding is 14 mm on each side. |
-| Font | Times New Roman, 12 pt base. Main title is 14 pt; field help is 11 pt. |
-| Main title | Centered, uppercase. |
-| Section headers | Uppercase, bold 12 pt, pale green `#d9ead3`; print color adjustment is requested. |
-| Tables | Full-width fixed layout; collapsed borders and zero spacing. Label/value widths are 32/68 percent; CR's special four-column row uses 32/18/32/18 percent. |
+| Font | Times New Roman, 12 pt for form content; field help is 11 pt. |
+| Main title | Centered, uppercase configured document title; the CR has its original RFC subtitle. |
+| Section headers | Preserve configured Excel wording, bold 12 pt, pale green `#d9ead3`; print color adjustment is requested. |
+| Tables | Full-width fixed layout; collapsed borders and zero spacing. The number/date row and first-section fields use four columns; later sections use the configured table layout. |
 | Borders | Uniform `.75pt solid #222` for form and nested-table cells. The wrapper cell draws the nested-table perimeter; nested edge borders are omitted so the same outer edge is not drawn twice. |
-| Multiline answer box | 32 mm minimum height, with configured help text above it when present. |
+| Multiline answer box | 32 mm minimum height, with configured printable notes above it when present. Placeholders are reserved for form entry and never shown in print. |
 | Page breaks | Separate documents start on a new page. Form rows and multiline/table blocks request `break-inside: avoid`; section headers avoid a page break immediately after the heading. |
 | Browser header/footer | Print CSS gives Chrome no page-margin area for its own headers/footers. The page frame creates document whitespace inside the page area instead. Print-dialog settings remain browser-controlled. |
 
@@ -126,9 +127,9 @@ These routes are authenticated. Route parameters are model IDs. The combined pri
 
 | Change | Files to update |
 | --- | --- |
-| Change a configured title, section, field label, help text, option, or default table row | `config/cmf.php` |
-| Change title formatting, section prefix mapping, or first-section number placement | `resources/views/documents/print.blade.php` |
-| Change field/choice/table value rendering | `resources/views/documents/partials/print-field.blade.php` |
+| Change a configured title, section, field label, help text, option, default table row, print note, or print subheading | `config/cmf.php` |
+| Change section-code mapping or first-section number/date placement | `resources/views/documents/print.blade.php` |
+| Change field/choice/table value rendering or placeholder handling | `resources/views/documents/partials/print-field.blade.php` and `resources/views/documents/partials/field.blade.php` |
 | Change fonts, colors, page dimensions/margins, cell widths, borders, spacing, or page-break behavior | `resources/css/print.css` |
 | Change the toolbar print action | `resources/views/documents/print.blade.php` and `resources/js/print.js` |
 | Add a document type | Add a model, a new additive migration, catalogue metadata in `config/cmf.php`, and workflow order/references. Generic document routes use the config catalogue. Review dashboard, validation, deletion/reference rules, and print title mapping. |

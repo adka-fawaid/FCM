@@ -70,7 +70,7 @@
     <label class="cmf-field{{ $field['type'] === 'textarea' ? ' cmf-field-wide' : '' }}">
         <span>{{ $field['label'] }}</span>
         @if ($field['type'] === 'textarea')
-            <textarea name="data[{{ $name }}]" rows="4">{{ is_scalar($value) ? $value : '' }}</textarea>
+            <textarea name="data[{{ $name }}]" rows="4" placeholder="{{ $field['placeholder'] ?? '' }}">{{ is_scalar($value) ? $value : '' }}</textarea>
         @elseif ($field['type'] === 'select')
             <select name="data[{{ $name }}]" @if ($isDocumentReference) data-document-reference="{{ $name }}" @endif @if (in_array($name, ['nomor_deployment', 'nomor_rollback'], true)) data-reference-parent="nomor_rfc" @endif>
                 <option value="">{{ $name === 'nomor_rfc' ? 'Pilih CR...' : 'Pilih dokumen...' }}</option>

@@ -5,7 +5,6 @@
         <div><a class="back-link" href="{{ route('members.index') }}">Master Anggota</a><p class="eyebrow">DATA REFERENSI</p><h1>{{ $member ? 'Ubah Anggota' : 'Tambah Anggota' }}</h1><p class="page-description">Perubahan disimpan ke tabel mst_anggota.</p></div>
     </div>
     @if ($errors->any()) <div class="cmf-alert cmf-alert-error" role="alert"><strong>Periksa kembali isian berikut.</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
-
     <form class="member-form-card" method="POST" action="{{ $member ? route('members.update', $member->getKey()) : route('members.store') }}">
         @csrf
         @if ($member) @method('PUT') @endif

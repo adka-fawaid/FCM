@@ -35,10 +35,20 @@
                 'rb' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'G'],
                 'barb' => ['A', 'B', 'C', 'D'],
             ];
+            $documentDateFields = [
+                'cr' => 'tanggal_pengajuan', 'cia' => 'tanggal_cia', 'vld' => 'tanggal_validasi_dokumen',
+                'uat' => 'tanggal_uat', 'dpr' => 'tanggal_deployment', 'rb' => 'tanggal_rollback_dokumen',
+                'barb' => 'tanggal_berita_acara',
+            ];
+            $documentDateLabels = [
+                'cr' => 'Tgl. Pengajuan RFC', 'cia' => 'Tanggal CIA', 'vld' => 'Tanggal Dokumen Validasi',
+                'uat' => 'Tanggal Dokumen UAT', 'dpr' => 'Tgl. Dokumen Deployment',
+                'rb' => 'Tgl. Dok. Rollback Plan', 'barb' => 'Tgl. Berita Acara Rollback',
+            ];
             $documentNumberLabels = [
                 'cr' => 'Nomor RFC', 'cia' => 'Nomor CIA', 'vld' => 'Nomor Validasi',
-                'uat' => 'Nomor UAT / Penerimaan Operasional', 'dpr' => 'Nomor Deployment',
-                'rb' => 'Nomor Rollback Plan', 'barb' => 'Nomor Dokumen Berita Acara Rollback',
+                'uat' => 'Nomor UAT / Penerimaan Opr.', 'dpr' => 'Nomor Deployment',
+                'rb' => 'Nomor Rollback Plan', 'barb' => 'Nomor Dok.Berita Acara Rollback',
             ];
         @endphp
         <main class="print-document">
@@ -54,8 +64,9 @@
                 </td></tr>
             @foreach ($printMeta['sections'] as $section)
                 <tr class="print-section-row"><td><section class="print-section">
-                    <h2>{{ ($sectionCodes[$printType][$loop->index] ?? null) ? $sectionCodes[$printType][$loop->index] . '. ' : '' }}{{ mb_strtoupper($section['title'], 'UTF-8') }}</h2>
-                    @php $printColumns = in_array($printType, ['cr', 'uat'], true) && $loop->first ? 4 : 2; @endphp
+                    <h2>{{ ($sectionCodes[$printType][$loop->index] ?? null) ? $sectionCodes[$printType][$loop->index] . '. ' : '' }}{{ $section['title'] }}</h2>
+                    @if (!empty($section['print_note'])) <p class="print-note">{{ $section['print_note'] }}</p> @endif
+                    @php $printColumns = $loop->first ? 4 : 2; @endphp
                     <table class="print-form-table print-columns-{{ $printColumns }}">
                         @if ($printColumns === 4)
                             <colgroup><col class="print-col-label"><col class="print-col-value"><col class="print-col-label"><col class="print-col-value"></colgroup>
@@ -64,28 +75,25 @@
                         @endif
                         <tbody>
                         @if ($loop->first)
-                            @if ($printColumns === 4)
-                                @php
-                                    $dateField = $printType === 'cr' ? 'tanggal_pengajuan' : 'tanggal_uat';
-                                    $applicationDate = data_get($printDocument->data, $dateField);
-                                    $applicationDateLabel = $printType === 'cr' ? 'Tgl. Pengajuan RFC' : 'Tanggal Dokumen UAT';
-                                @endphp
-                                <tr class="print-value-row print-cr-number-row">
-                                    <th>{{ $documentNumberLabels[$printType] ?? 'Nomor Dokumen' }}</th>
-                                    <td>{{ $printDocument->document_number }}</td>
-                                    <th>{{ $applicationDateLabel }}</th>
-                                    <td>@if ($applicationDate) {{ \Carbon\Carbon::parse($applicationDate)->format('d/m/Y') }} @endif</td>
-                                </tr>
-                            @else
-                                <tr class="print-value-row"><th>{{ $documentNumberLabels[$printType] ?? 'Nomor Dokumen' }}</th><td colspan="{{ $printColumns - 1 }}">{{ $printDocument->document_number }}</td></tr>
-                            @endif
+                            @php
+                                $documentDateField = $documentDateFields[$printType] ?? null;
+                                $documentDate = $documentDateField ? data_get($printDocument->data, $documentDateField) : null;
+                            @endphp
+                            <tr class="print-value-row print-document-number-row">
+                                <th>{{ $documentNumberLabels[$printType] ?? 'Nomor Dokumen' }}</th>
+                                <td>{{ $printDocument->document_number }}</td>
+                                <th>{{ $documentDateLabels[$printType] ?? 'Tanggal Dokumen' }}</th>
+                                <td>@if ($documentDate) {{ \Carbon\Carbon::parse($documentDate)->format('d/m/Y') }} @endif</td>
+                            </tr>
                         @endif
                         @foreach ($section['fields'] as $field)
-                            @if (($printType === 'cr' && $field['name'] === 'tanggal_pengajuan') || ($printType === 'uat' && $field['name'] === 'tanggal_uat')) @continue @endif
+                            @if (!empty($field['print_hidden'])) @continue @endif
+                            @if ($loop->parent->first && $field['name'] === ($documentDateFields[$printType] ?? null)) @continue @endif
                             @include('documents.partials.print-field', ['field' => $field, 'printDocument' => $printDocument])
                         @endforeach
                         </tbody>
                     </table>
+                    @if (!empty($section['print_footer_note'])) <p class="print-footer-note">{{ $section['print_footer_note'] }}</p> @endif
                 </section></td></tr>
             @endforeach
                 </tbody>
