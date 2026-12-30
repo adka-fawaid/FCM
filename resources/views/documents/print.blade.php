@@ -55,7 +55,7 @@
             @foreach ($printMeta['sections'] as $section)
                 <tr class="print-section-row"><td><section class="print-section">
                     <h2>{{ ($sectionCodes[$printType][$loop->index] ?? null) ? $sectionCodes[$printType][$loop->index] . '. ' : '' }}{{ mb_strtoupper($section['title'], 'UTF-8') }}</h2>
-                    @php $printColumns = $printType === 'cr' && $loop->first ? 4 : 2; @endphp
+                    @php $printColumns = in_array($printType, ['cr', 'uat'], true) && $loop->first ? 4 : 2; @endphp
                     <table class="print-form-table print-columns-{{ $printColumns }}">
                         @if ($printColumns === 4)
                             <colgroup><col class="print-col-label"><col class="print-col-value"><col class="print-col-label"><col class="print-col-value"></colgroup>
@@ -65,11 +65,15 @@
                         <tbody>
                         @if ($loop->first)
                             @if ($printColumns === 4)
-                                @php $applicationDate = data_get($printDocument->data, 'tanggal_pengajuan'); @endphp
+                                @php
+                                    $dateField = $printType === 'cr' ? 'tanggal_pengajuan' : 'tanggal_uat';
+                                    $applicationDate = data_get($printDocument->data, $dateField);
+                                    $applicationDateLabel = $printType === 'cr' ? 'Tgl. Pengajuan RFC' : 'Tanggal Dokumen UAT';
+                                @endphp
                                 <tr class="print-value-row print-cr-number-row">
                                     <th>{{ $documentNumberLabels[$printType] ?? 'Nomor Dokumen' }}</th>
                                     <td>{{ $printDocument->document_number }}</td>
-                                    <th>Tgl. Pengajuan RFC</th>
+                                    <th>{{ $applicationDateLabel }}</th>
                                     <td>@if ($applicationDate) {{ \Carbon\Carbon::parse($applicationDate)->format('d/m/Y') }} @endif</td>
                                 </tr>
                             @else
@@ -77,7 +81,7 @@
                             @endif
                         @endif
                         @foreach ($section['fields'] as $field)
-                            @if ($printColumns === 4 && $field['name'] === 'tanggal_pengajuan') @continue @endif
+                            @if (($printType === 'cr' && $field['name'] === 'tanggal_pengajuan') || ($printType === 'uat' && $field['name'] === 'tanggal_uat')) @continue @endif
                             @include('documents.partials.print-field', ['field' => $field, 'printDocument' => $printDocument])
                         @endforeach
                         </tbody>

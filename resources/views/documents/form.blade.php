@@ -1,11 +1,12 @@
 @extends('layouts.app')
-@section('title', (($document && $document->status !== 'draft') ? 'Ubah ' : 'Buat ') . $meta['short_title'])
+@php $formTitle = $type === 'uat' ? $meta['title'] : $meta['short_title']; @endphp
+@section('title', (($document && $document->status !== 'draft') ? 'Ubah ' : 'Buat ') . $formTitle)
 @section('content')
     @include('documents.partials.workflow-steps', ['type' => $type, 'document' => $document])
     @if (session('status')) <div class="cmf-alert" role="status">{{ session('status') }}</div> @endif
     <div class="page-heading document-form-heading">
         <div>
-            <h1>{{ ($document && $document->status !== 'draft') ? 'Ubah ' : '' }}{{ $meta['short_title'] }}</h1>
+            <h1>{{ ($document && $document->status !== 'draft') ? 'Ubah ' : '' }}{{ $formTitle }}</h1>
         </div>
         <label class="document-number-chip">
             <span>Nomor Dokumen</span>

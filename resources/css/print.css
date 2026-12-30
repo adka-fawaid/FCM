@@ -19,8 +19,8 @@ html, body { margin: 0; color: #111; background: #fff; font: 12pt/1.2 "Times New
 .print-form-table { margin: 0; }
 .print-col-label { width: 32%; }
 .print-col-value { width: 68%; }
-.print-columns-4 .print-col-label { width: 32%; }
-.print-columns-4 .print-col-value { width: 18%; }
+.print-columns-4 .print-col-label { width: 22%; }
+.print-columns-4 .print-col-value { width: 28%; }
 .print-form-table th, .print-form-table td, .print-nested-table th, .print-nested-table td { padding: .55mm 1.5mm; border: .75pt solid #222; vertical-align: top; text-align: left; font-size: 12pt; line-height: 1.15; overflow-wrap: anywhere; box-sizing: border-box; }
 .print-form-table th { font-weight: 400; }
 .print-form-table .print-textarea-label { display: block; margin-bottom: 1mm; font-weight: 700; }
@@ -34,7 +34,7 @@ html, body { margin: 0; color: #111; background: #fff; font: 12pt/1.2 "Times New
 .print-nested-table tr > *:last-child { border-right: 0; }
 .print-nested-table tbody tr:last-child > * { border-bottom: 0; }
 .print-value-row td { min-height: 5mm; }
-.print-cr-number-row td:nth-child(2), .print-cr-number-row td:nth-child(4) { min-height: 5mm; }
+.print-cr-number-row td:nth-child(2), .print-cr-number-row td:nth-child(4) { min-height: 5mm; white-space: nowrap; }
 .print-choice-row td { line-height: 1.3; }
 .print-option { display: inline; white-space: normal; margin-right: 1.2mm; }
 .print-mark { white-space: nowrap; font-family: "Segoe UI Symbol", "Segoe UI Emoji", "Times New Roman", serif; }
